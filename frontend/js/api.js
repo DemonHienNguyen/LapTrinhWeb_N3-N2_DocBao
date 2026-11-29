@@ -47,13 +47,15 @@ function buildUrl(path, params) {
   return url.toString();
 }
 
-async function request(path, { method = "GET", params, body, headers = {}, ...options } = {}) {
+async function request(path, { method = "GET", params, body, headers = {}, timeout, ...options } = {}) {
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), CONFIG.API_TIMEOUT_MS);
+  const timeoutId = setTimeout(() => controller.abort(), timeout ?? CONFIG.API_TIMEOUT_MS);
   const requestHeaders = new Headers(headers);
   const token = localStorage.getItem(CONFIG.AUTH_TOKEN_KEY);
+  // FormData (upload file): để trình duyệt tự đặt Content-Type multipart kèm boundary
+  const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
   if (token) requestHeaders.set("Authorization", `Bearer ${token}`);
-  if (body !== undefined && !requestHeaders.has("Content-Type")) {
+  if (body !== undefined && !isFormData && !requestHeaders.has("Content-Type")) {
     requestHeaders.set("Content-Type", "application/json");
   }
   requestHeaders.set("Accept", "application/json");
@@ -64,7 +66,7 @@ async function request(path, { method = "GET", params, body, headers = {}, ...op
       ...options,
       method,
       headers: requestHeaders,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : (isFormData ? body : JSON.stringify(body)),
       signal: controller.signal,
     });
   } catch (error) {
@@ -103,4 +105,10 @@ const api = {
   post: (path, body) => request(path, { method: "POST", body }),
   put: (path, body) => request(path, { method: "PUT", body }),
   delete: (path) => request(path, { method: "DELETE" }),
+  // Upload 1 file dạng multipart/form-data: await api.upload("/uploads", file)
+  upload: (path, file, fieldName = "file") => {
+    const formData = new FormData();
+    formData.append(fieldName, file);
+    return request(path, { method: "POST", body: formData, timeout: 60000 });
+  },
 };
