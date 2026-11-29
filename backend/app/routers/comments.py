@@ -54,14 +54,14 @@ def delete_comment(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Xóa bình luận (chỉ chủ bình luận hoặc admin)."""
+    """Xóa bình luận (chỉ chủ bình luận)."""
     comment = comment_crud.get_comment_by_id(db, comment_id)
     if comment is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Không tìm thấy bình luận",
         )
-    if comment.user_id != current_user.id and current_user.role != "admin":
+    if comment.user_id != current_user.id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Bạn không có quyền xóa bình luận này",
