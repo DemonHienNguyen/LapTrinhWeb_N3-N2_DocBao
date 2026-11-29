@@ -10,6 +10,7 @@ const MENU = [
   { href: "pages/items.html", label: "Demo API" },
   { href: "pages/login.html", label: "Đăng nhập", visibility: "anonymous" },
   { href: "pages/register.html", label: "Đăng ký", visibility: "anonymous" },
+  { href: "pages/editor.html", label: "Viết bài", visibility: "authenticated", roles: ["member", "admin", "editor", "author"] },
   { href: "pages/profile.html", label: "Trang cá nhân", visibility: "authenticated", roles: ["member", "admin"] },
   { href: "pages/admin.html", label: "Quản trị", visibility: "authenticated", roles: ["admin"] },
 ];
