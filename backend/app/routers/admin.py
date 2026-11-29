@@ -5,11 +5,25 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.sanitize import clean_html, clean_text, html_has_content
 from app.core.security import require_admin
+from app.crud import article as article_crud
 from app.crud import category as category_crud
+from app.crud import comment as comment_crud
 from app.crud import user as user_crud
 from app.db.session import get_db
+from app.models.article import Article
 from app.models.user import User
+from app.schemas.admin import (
+    AdminArticleDetail,
+    AdminArticleFeaturedRequest,
+    AdminArticleItem,
+    AdminArticleListResponse,
+    AdminArticleRejectRequest,
+    AdminCommentItem,
+    AdminCommentListResponse,
+)
+from app.schemas.article import ArticleWriteRequest
 from app.schemas.category import (
     CategoryAdminOut,
     CategoryCreateRequest,
@@ -348,3 +362,261 @@ def delete_admin_category(
         )
 
     return {"message": "Đã xóa chuyên mục thành công", "id": category_id}
+
+
+# ==========================================
+# 3. Duyệt bài viết (/admin/articles)
+# ==========================================
+def build_admin_article_item(article: Article) -> AdminArticleItem:
+    return AdminArticleItem(
+        id=article.id,
+        title=article.title,
+        slug=article.slug,
+        summary=article.summary,
+        thumbnail_url=article.thumbnail_url,
+        status=article.status,
+        is_featured=article.is_featured,
+        views_count=article.views_count,
+        rejection_reason=article.rejection_reason,
+        created_at=article.created_at,
+        updated_at=article.updated_at,
+        author=article.author,
+        category=article.category,
+        tags=[link.tag for link in article.tag_links if link.tag is not None],
+    )
+
+
+def build_admin_article_detail(article: Article) -> AdminArticleDetail:
+    return AdminArticleDetail(
+        **build_admin_article_item(article).model_dump(),
+        content=article.content,
+    )
+
+
+def _get_article_or_404(db: Session, article_id: int) -> Article:
+    article = article_crud.get_article_by_id(db, article_id)
+    if article is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Không tìm thấy bài viết",
+        )
+    return article
+
+
+def _ensure_admin_category(db: Session, category_id: int) -> None:
+    if category_crud.get_category_by_id(db, category_id) is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Chuyên mục không tồn tại",
+        )
+
+
+def _clean_admin_content(raw_content: str) -> str:
+    """Làm sạch HTML chống XSS; nội dung rỗng sau khi lọc bị coi là không hợp lệ."""
+    content = clean_html(raw_content)
+    if not html_has_content(content):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Nội dung bài viết không hợp lệ hoặc không được để trống",
+        )
+    return content
+
+
+@router.get("/articles", response_model=AdminArticleListResponse)
+def list_admin_articles(
+    q: str | None = Query(None, max_length=200, description="Tìm theo tiêu đề hoặc sapo"),
+    article_status: Literal["pending", "published", "rejected"] | None = Query(
+        None, alias="status", description="Lọc theo trạng thái duyệt"
+    ),
+    category_id: int | None = Query(None, description="Lọc theo chuyên mục"),
+    author_id: int | None = Query(None, description="Lọc theo tác giả"),
+    page: int = Query(1, ge=1, description="Số trang"),
+    page_size: int = Query(10, ge=1, le=100, description="Số lượng mỗi trang"),
+    current_admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Danh sách bài viết ở mọi trạng thái, mới nhất trước (lọc pending/published/rejected)."""
+    keyword = q if isinstance(q, str) else None
+    status_filter = article_status if isinstance(article_status, str) else None
+    filter_category = category_id if isinstance(category_id, int) else None
+    filter_author = author_id if isinstance(author_id, int) else None
+    current_page = page if isinstance(page, int) else 1
+    current_page_size = page_size if isinstance(page_size, int) else 10
+
+    items, total = article_crud.list_articles_for_admin(
+        db,
+        status=status_filter,
+        q=keyword,
+        category_id=filter_category,
+        author_id=filter_author,
+        page=current_page,
+        page_size=current_page_size,
+    )
+    total_pages = math.ceil(total / current_page_size) if total > 0 else 1
+
+    return AdminArticleListResponse(
+        items=[build_admin_article_item(article) for article in items],
+        total=total,
+        page=current_page,
+        page_size=current_page_size,
+        total_pages=total_pages,
+    )
+
+
+@router.get("/articles/{article_id}", response_model=AdminArticleDetail)
+def get_admin_article_detail(
+    article_id: int,
+    current_admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Chi tiết bài viết (kèm nội dung) để Admin xem/sửa ở mọi trạng thái."""
+    return build_admin_article_detail(_get_article_or_404(db, article_id))
+
+
+@router.patch("/articles/{article_id}/approve", response_model=AdminArticleDetail)
+def approve_admin_article(
+    article_id: int,
+    current_admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Duyệt bài: chuyển bài sang `published` và xoá lý do từ chối cũ."""
+    article = _get_article_or_404(db, article_id)
+    updated = article_crud.set_article_status(db, article, status="published")
+    return build_admin_article_detail(updated)
+
+
+@router.patch("/articles/{article_id}/reject", response_model=AdminArticleDetail)
+def reject_admin_article(
+    article_id: int,
+    data: AdminArticleRejectRequest,
+    current_admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Từ chối bài kèm lý do; bài bị từ chối tự động bỏ gắn nổi bật."""
+    article = _get_article_or_404(db, article_id)
+    updated = article_crud.set_article_status(
+        db,
+        article,
+        status="rejected",
+        rejection_reason=data.reason,
+    )
+    return build_admin_article_detail(updated)
+
+
+@router.patch("/articles/{article_id}/featured", response_model=AdminArticleDetail)
+def feature_admin_article(
+    article_id: int,
+    data: AdminArticleFeaturedRequest,
+    current_admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Bật/tắt bài viết nổi bật (chỉ gắn nổi bật cho bài đã xuất bản)."""
+    article = _get_article_or_404(db, article_id)
+    if data.is_featured and article.status != "published":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Chỉ có thể gắn nổi bật cho bài viết đã xuất bản",
+        )
+    updated = article_crud.set_article_featured(db, article, data.is_featured)
+    return build_admin_article_detail(updated)
+
+
+@router.put("/articles/{article_id}", response_model=AdminArticleDetail)
+def update_admin_article(
+    article_id: int,
+    data: ArticleWriteRequest,
+    current_admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Sửa mọi bài viết của bất kỳ tác giả nào (giữ nguyên trạng thái duyệt)."""
+    article = _get_article_or_404(db, article_id)
+    _ensure_admin_category(db, data.category_id)
+
+    author_id = None
+    if data.author_id is not None and data.author_id != article.author_id:
+        if user_crud.get_user_by_id(db, data.author_id) is None:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Tác giả không tồn tại",
+            )
+        author_id = data.author_id
+
+    updated = article_crud.update_article(
+        db,
+        article,
+        title=data.title,
+        summary=clean_text(data.summary),
+        content=_clean_admin_content(data.content),
+        thumbnail_url=data.thumbnail_url,
+        category_id=data.category_id,
+        status=article.status,
+        author_id=author_id,
+        tags=data.tags,
+    )
+    return build_admin_article_detail(updated)
+
+
+@router.delete("/articles/{article_id}", status_code=status.HTTP_200_OK)
+def delete_admin_article(
+    article_id: int,
+    current_admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Xoá bất kỳ bài viết nào (kèm tag, ảnh và bình luận của bài)."""
+    article = _get_article_or_404(db, article_id)
+    article_crud.delete_article(db, article)
+    return {"message": "Đã xóa bài viết thành công", "id": article_id}
+
+
+# ==========================================
+# 4. Kiểm duyệt bình luận (/admin/comments)
+# ==========================================
+@router.get("/comments", response_model=AdminCommentListResponse)
+def list_admin_comments(
+    q: str | None = Query(None, max_length=200, description="Tìm theo nội dung hoặc tiêu đề bài"),
+    article_id: int | None = Query(None, description="Lọc theo bài viết"),
+    page: int = Query(1, ge=1, description="Số trang"),
+    page_size: int = Query(20, ge=1, le=100, description="Số lượng mỗi trang"),
+    current_admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Danh sách bình luận mới nhất (kèm người gửi và bài viết) để kiểm duyệt."""
+    keyword = q if isinstance(q, str) else None
+    filter_article = article_id if isinstance(article_id, int) else None
+    current_page = page if isinstance(page, int) else 1
+    current_page_size = page_size if isinstance(page_size, int) else 20
+
+    items, total = comment_crud.list_comments_for_admin(
+        db,
+        q=keyword,
+        article_id=filter_article,
+        page=current_page,
+        page_size=current_page_size,
+    )
+    total_pages = math.ceil(total / current_page_size) if total > 0 else 1
+
+    return AdminCommentListResponse(
+        items=[AdminCommentItem.model_validate(comment) for comment in items],
+        total=total,
+        page=current_page,
+        page_size=current_page_size,
+        total_pages=total_pages,
+    )
+
+
+@router.delete("/comments/{comment_id}", status_code=status.HTTP_200_OK)
+def delete_admin_comment(
+    comment_id: int,
+    current_admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Xoá bình luận vi phạm."""
+    comment = comment_crud.get_comment_by_id(db, comment_id)
+    if comment is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Bình luận không tồn tại",
+        )
+
+    comment_crud.delete_comment(db, comment)
+    return {"message": "Đã xóa bình luận thành công", "id": comment_id}
