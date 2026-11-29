@@ -12,7 +12,7 @@ from sqlalchemy.exc import OperationalError
 from app import models  # noqa: F401 - import để SQLAlchemy biết các bảng
 from app.core.config import settings
 from app.db.session import Base, engine
-from app.routers import auth, categories, health, tags, articles
+from app.routers import admin, articles, auth, categories, health, tags
 
 
 @asynccontextmanager
@@ -46,6 +46,7 @@ app.include_router(auth.router, prefix="/api")
 app.include_router(articles.router, prefix="/api")
 app.include_router(categories.router, prefix="/api")
 app.include_router(tags.router, prefix="/api")
+app.include_router(admin.router, prefix="/api")
 
 
 @app.get("/")

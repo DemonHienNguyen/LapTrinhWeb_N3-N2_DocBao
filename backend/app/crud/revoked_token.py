@@ -27,3 +27,4 @@ def revoke_token(
     db.commit()
     db.refresh(revoked)
     return revoked
+
