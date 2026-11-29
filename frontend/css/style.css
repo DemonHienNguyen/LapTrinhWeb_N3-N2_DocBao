@@ -1444,3 +1444,364 @@ input.has-error, textarea.has-error, select.has-error, .quill-wrap.has-error, .t
   .quill-wrap .ql-editor { min-height: 280px; }
   .confirm-dialog .form-actions { flex-direction: column-reverse; }
 }
+
+/* ---------- Trang quản trị: các tab (pages/admin.html) ---------- */
+.admin-tab[hidden] {
+  display: none;
+}
+.admin-tab-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.admin-tab-head h1 {
+  margin: 0;
+  font-size: clamp(24px, 3.5vw, 32px);
+}
+.admin-tab-head .section-kicker {
+  margin-bottom: 6px;
+}
+.admin-tab-head .btn {
+  text-decoration: none;
+}
+.stat-link {
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s, transform 0.15s;
+}
+.stat-link:hover {
+  border-color: #f2ad78;
+  transform: translateY(-1px);
+}
+
+/* Thanh công cụ: tìm kiếm + bộ lọc */
+.admin-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.admin-toolbar input[type="search"] {
+  flex: 1 1 220px;
+  width: auto;
+}
+.admin-toolbar select {
+  flex: 0 1 170px;
+  width: auto;
+}
+.check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.check-label input,
+.col-check input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+/* Bảng */
+.admin-table {
+  font-size: 14px;
+}
+.admin-table th {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.admin-table td {
+  vertical-align: middle;
+}
+.admin-table tbody tr:hover {
+  background: #fcfbf8;
+}
+.admin-table .actions {
+  display: table-cell;
+  white-space: nowrap;
+  text-align: right;
+}
+.admin-table .actions .btn + .btn {
+  margin-left: 6px;
+}
+.table-message {
+  padding: 28px 10px;
+  text-align: center;
+}
+.nowrap {
+  white-space: nowrap;
+}
+.mono {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12px;
+}
+.clamp-2 {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.admin-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+}
+.admin-pager[hidden] {
+  display: none;
+}
+.admin-pager .btn + .btn {
+  margin-left: 6px;
+}
+
+/* Badge */
+.pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.pill-success {
+  background: #dcfce7;
+  color: #166534;
+}
+.pill-danger {
+  background: #fee2e2;
+  color: #991b1b;
+}
+.count-pill {
+  display: inline-block;
+  min-width: 32px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fff0e5;
+  color: var(--color-primary-dark);
+  font-weight: 700;
+  text-align: center;
+}
+.count-pill.is-zero {
+  background: #f1f0ec;
+  color: var(--color-muted);
+}
+.btn-danger-solid {
+  border-color: var(--color-danger);
+  background: var(--color-danger);
+  color: #fff;
+}
+.btn-danger-solid:hover {
+  background: #a92f2f;
+}
+
+/* Người dùng */
+.user-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 200px;
+}
+.user-cell strong {
+  font-size: 14px;
+}
+.user-cell .muted {
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+.avatar {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #202622;
+  color: #ffc18f;
+  font-size: 12px;
+  font-weight: 800;
+}
+.self-tag {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #eef0ec;
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+.role-select {
+  width: auto;
+  min-width: 140px;
+  padding: 5px 8px;
+  font-size: 13px;
+}
+.admin-table tr.is-locked td:not(.actions) {
+  opacity: 0.6;
+}
+
+/* Chuyên mục */
+.admin-split {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+}
+.category-form h2 {
+  margin-bottom: 4px;
+}
+.category-form textarea {
+  resize: vertical;
+}
+.admin-table tr.is-editing {
+  background: #fff7f0;
+  box-shadow: inset 3px 0 0 var(--color-primary);
+}
+.admin-alert {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 14px 14px 14px 46px;
+  position: relative;
+  border: 1px solid #f3b4b4;
+  border-radius: var(--radius);
+  background: #fef2f2;
+  color: #7f1d1d;
+}
+.admin-alert[hidden] {
+  display: none;
+}
+.admin-alert::before {
+  content: "!";
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--color-danger);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+}
+.admin-alert strong {
+  display: block;
+  margin-bottom: 2px;
+}
+.admin-alert p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.admin-alert-close {
+  flex: 0 0 auto;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Bình luận */
+.bulk-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  background: #fff4ec;
+  font-size: 14px;
+  font-weight: 600;
+}
+.bulk-bar[hidden] {
+  display: none;
+}
+.col-check {
+  width: 36px;
+}
+.comment-cell {
+  min-width: 260px;
+}
+.comment-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  font-size: 13px;
+}
+.comment-meta .muted {
+  font-size: 12px;
+}
+.comment-text {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  white-space: pre-line;
+}
+.comment-text mark {
+  padding: 0 2px;
+  border-radius: 3px;
+  background: #fecaca;
+  color: #7f1d1d;
+  font-weight: 700;
+}
+.flag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.flag-list .pill {
+  font-size: 11px;
+}
+.admin-table tr.is-flagged {
+  box-shadow: inset 3px 0 0 var(--color-danger);
+}
+.article-cell {
+  min-width: 150px;
+  max-width: 220px;
+  font-size: 13px;
+}
+.article-cell a {
+  color: var(--color-text);
+}
+.article-cell a:hover {
+  color: var(--color-primary);
+}
+
+@media (max-width: 1000px) {
+  .admin-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .admin-tab-head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .admin-toolbar select,
+  .admin-toolbar input[type="search"] {
+    flex: 1 1 100%;
+  }
+  .bulk-bar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
