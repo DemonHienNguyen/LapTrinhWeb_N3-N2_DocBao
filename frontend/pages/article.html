@@ -11,42 +11,118 @@
 <body data-root="../">
   <header id="app-header"></header>
 
-  <main class="article-page">
+  <!-- Mở bài viết: pages/article.html?slug=<slug-bai-viet>  (hỗ trợ cả ?id=<id>) -->
+  <main class="article-page" aria-busy="true">
     <section class="article-masthead" id="article-masthead">
       <div class="container article-masthead-inner">
-        <a class="back-home" href="../index.html#latest">← Tất cả tin mới</a>
-        <p class="article-category" id="article-category"></p>
-        <h1 id="article-title"></h1>
-        <p class="article-byline" id="article-byline"></p>
+        <nav class="breadcrumb breadcrumb-light article-breadcrumb" aria-label="Breadcrumb">
+          <ol id="article-breadcrumb">
+            <li><a href="../index.html">Trang chủ</a></li>
+            <li aria-current="page">Bài viết</li>
+          </ol>
+        </nav>
+        <a class="article-category" id="article-category" href="items.html"></a>
+        <h1 id="article-title"><span class="skeleton-line skeleton-dark"></span></h1>
+        <div class="article-byline" id="article-byline"></div>
       </div>
     </section>
 
     <figure class="container article-cover-wrap" id="article-cover-wrap">
       <img class="article-cover" id="article-cover" alt="">
-      <figcaption>Ảnh minh hoạ</figcaption>
+      <figcaption id="article-cover-caption">Ảnh minh hoạ</figcaption>
     </figure>
 
     <article class="container article-content" id="article-content">
       <p class="article-lead" id="article-excerpt"></p>
-      <div class="article-body" id="article-body"></div>
-      <p class="article-sample-note">Bài viết mẫu dùng để trình bày giao diện.</p>
-      <a class="article-back-link" href="../index.html#latest">← Quay lại danh sách tin</a>
+      <div class="article-body article-prose" id="article-body">
+        <span class="skeleton-line"></span><span class="skeleton-line"></span><span class="skeleton-line short"></span>
+      </div>
+
+      <section class="article-gallery" id="article-gallery" aria-label="Hình ảnh minh họa" hidden></section>
+
+      <section class="article-tags" id="article-tags" aria-label="Tags" hidden>
+        <span class="article-tags-label">Tags:</span>
+        <div class="tag-cloud" id="article-tag-list"></div>
+      </section>
+
+      <p class="article-sample-note" id="article-source-note" hidden>Bài viết mẫu dùng để trình bày giao diện (backend chưa có API bài viết hoặc chưa chạy).</p>
+
+      <div class="article-footer-actions">
+        <a class="article-back-link" href="../index.html#latest">← Quay lại danh sách tin</a>
+        <button class="btn btn-small" type="button" id="copy-link">Sao chép liên kết</button>
+      </div>
     </article>
+
+    <!-- FE2-01: Khu vực bình luận -->
+    <section class="container comments-section" id="comments-section" aria-labelledby="comments-title" hidden>
+      <div class="comments-heading">
+        <div>
+          <p class="section-kicker">THẢO LUẬN</p>
+          <h2 id="comments-title" tabindex="-1">Bình luận (<span id="comments-count">0</span>)</h2>
+        </div>
+        <span class="comments-source muted" id="comments-source" hidden>Bình luận demo lưu trên trình duyệt</span>
+      </div>
+
+      <form class="comment-form" id="comment-form" novalidate>
+        <label class="sr-only" for="comment-content">Nội dung bình luận</label>
+        <textarea id="comment-content" name="content" rows="3" maxlength="1000"
+          placeholder="Chia sẻ ý kiến của bạn về bài viết..." aria-describedby="comment-counter comment-error"></textarea>
+        <div class="comment-form-footer">
+          <span class="comment-counter muted" id="comment-counter" aria-live="polite">0/1000</span>
+          <span class="comment-error text-error" id="comment-error" role="alert"></span>
+          <button class="btn btn-primary" type="submit" id="comment-submit">Gửi bình luận</button>
+        </div>
+      </form>
+
+      <ul class="comment-list" id="comment-list" aria-live="polite" aria-busy="true">
+        <li class="comment-empty muted">Đang tải bình luận...</li>
+      </ul>
+    </section>
+
+    <section class="container related-section" id="related-section" aria-labelledby="related-title" hidden>
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">CÙNG CHUYÊN MỤC</p>
+          <h2 id="related-title">Bài viết liên quan</h2>
+        </div>
+        <a class="section-link" id="related-more" href="items.html">Xem thêm <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="news-grid related-grid" id="related-grid"></div>
+    </section>
 
     <section class="container article-not-found" id="article-not-found" hidden>
       <h1>Không tìm thấy bài viết</h1>
       <p>Bài viết có thể đã được gỡ hoặc đường dẫn không chính xác.</p>
-      <a class="btn btn-primary" href="../index.html#latest">Về trang chủ</a>
+      <div class="not-found-actions">
+        <a class="btn btn-primary" href="../index.html#latest">Về trang chủ</a>
+        <a class="btn" href="items.html">Xem tất cả bài viết</a>
+      </div>
     </section>
   </main>
+
+  <!-- FE2-01: Modal yêu cầu đăng nhập (Guest bấm vào ô bình luận / nút Gửi) -->
+  <div class="modal-overlay" id="login-required-modal" hidden>
+    <div class="modal-dialog modal-dialog-sm" role="dialog" aria-modal="true" aria-labelledby="login-modal-title" aria-describedby="login-modal-desc">
+      <button class="modal-close" type="button" data-close-modal aria-label="Đóng">×</button>
+      <div class="modal-icon" aria-hidden="true">💬</div>
+      <h2 id="login-modal-title">Đăng nhập để bình luận</h2>
+      <p id="login-modal-desc">Vui lòng đăng nhập để bình luận bài viết</p>
+      <div class="modal-actions">
+        <a class="btn btn-primary" id="login-modal-login" href="login.html">Đăng nhập</a>
+        <a class="btn" id="login-modal-register" href="register.html">Đăng ký</a>
+      </div>
+    </div>
+  </div>
 
   <footer id="app-footer"></footer>
 
   <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
   <script src="../js/utils.js"></script>
   <script src="../js/auth.js"></script>
   <script src="../js/layout.js"></script>
   <script src="../js/news-data.js"></script>
+  <script src="../js/news-service.js"></script>
   <script src="../js/pages/article.js"></script>
 </body>
 </html>

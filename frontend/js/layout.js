@@ -1,10 +1,4 @@
-// Layout chung: tự chèn header (menu) và footer vào mọi trang.
-//
-// Mỗi trang cần có:  <body data-root="./">   (trang ở thư mục gốc)
-//              hoặc  <body data-root="../">  (trang trong thư mục pages/)
-// và hai thẻ rỗng:   <header id="app-header"></header> ... <footer id="app-footer"></footer>
 
-// Thêm trang mới vào menu: thêm 1 dòng vào mảng này (đường dẫn tính từ thư mục frontend/)
 const MENU = [
   { href: "index.html", label: "Trang chủ" },
   { href: "pages/items.html", label: "Demo API" },

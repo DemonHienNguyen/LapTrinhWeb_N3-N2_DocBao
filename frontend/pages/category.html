@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Bài viết theo chuyên mục trên Tin Tức 24h">
+  <title>Chuyên mục | Tin Tức 24h</title>
+  <link rel="icon" href="../assets/images/logo.svg">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-root="../">
+  <header id="app-header"></header>
+
+  <main class="news-page">
+    <!-- Dùng chung cho: pages/items.html và pages/category.html (cùng logic js/pages/items.js)
+         Tham số URL: ?category_slug=...&tag_slug=...&q=...&sort=newest|oldest|views|title&page=1 -->
+    <section class="list-hero">
+      <div class="container">
+        <nav class="breadcrumb breadcrumb-light" aria-label="Breadcrumb">
+          <ol id="list-breadcrumb">
+            <li><a href="../index.html">Trang chủ</a></li>
+            <li aria-current="page">Bài viết</li>
+          </ol>
+        </nav>
+        <p class="eyebrow" id="list-kicker">DANH SÁCH BÀI VIẾT</p>
+        <h1 id="list-title">Tất cả bài viết</h1>
+        <p class="list-description" id="list-description">Cập nhật tin tức mới nhất từ tất cả chuyên mục.</p>
+      </div>
+    </section>
+
+    <section class="container newsroom list-page">
+      <form class="list-toolbar" id="filter-form" role="search" aria-label="Lọc và tìm kiếm bài viết">
+        <div class="toolbar-field toolbar-search">
+          <label for="filter-q">Từ khóa</label>
+          <input id="filter-q" name="q" type="search" placeholder="Nhập từ khóa cần tìm..." autocomplete="off">
+        </div>
+        <div class="toolbar-field">
+          <label for="filter-category">Chuyên mục</label>
+          <select id="filter-category" name="category_slug">
+            <option value="">Tất cả chuyên mục</option>
+          </select>
+        </div>
+        <div class="toolbar-field">
+          <label for="filter-tag">Tag</label>
+          <select id="filter-tag" name="tag_slug">
+            <option value="">Tất cả tag</option>
+          </select>
+        </div>
+        <div class="toolbar-field">
+          <label for="filter-sort">Sắp xếp</label>
+          <select id="filter-sort" name="sort">
+            <option value="newest">Mới nhất</option>
+            <option value="oldest">Cũ nhất</option>
+            <option value="views">Xem nhiều nhất</option>
+            <option value="title">Tiêu đề A → Z</option>
+          </select>
+        </div>
+        <div class="toolbar-actions">
+          <button class="btn btn-primary" type="submit">Tìm kiếm</button>
+        </div>
+      </form>
+
+      <div class="active-filters" id="active-filters" hidden></div>
+
+      <div class="home-layout">
+        <div class="home-main">
+          <div class="list-summary">
+            <p class="sample-note" id="result-summary" aria-live="polite">Đang tải bài viết...</p>
+          </div>
+          <div class="news-grid" id="news-grid"></div>
+          <div class="empty-state" id="empty-state" hidden>
+            <p><strong>Không tìm thấy bài viết phù hợp.</strong></p>
+            <p>Hãy thử từ khóa khác hoặc bỏ bớt bộ lọc.</p>
+            <button class="btn" type="button" data-clear-filters>Xóa bộ lọc</button>
+          </div>
+          <nav class="pagination" id="pagination" aria-label="Phân trang"></nav>
+        </div>
+
+        <aside class="news-sidebar" aria-label="Chuyên mục và tag">
+          <section class="sidebar-widget">
+            <h2 class="sidebar-title">Chuyên mục</h2>
+            <ul class="category-list" id="category-list"></ul>
+          </section>
+          <section class="sidebar-widget">
+            <h2 class="sidebar-title">Tag</h2>
+            <div class="tag-cloud" id="tag-cloud"></div>
+          </section>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer id="app-footer"></footer>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/layout.js"></script>
+  <script src="../js/news-data.js"></script>
+  <script src="../js/news-service.js"></script>
+  <script src="../js/pages/items.js"></script>
+</body>
+</html>

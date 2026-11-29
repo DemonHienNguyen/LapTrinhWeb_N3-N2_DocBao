@@ -1,4 +1,4 @@
-// Các hàm tiện ích dùng chung cho nhiều trang.
+
 
 // Chống XSS: luôn dùng hàm này khi chèn dữ liệu người dùng nhập vào innerHTML
 function escapeHtml(value) {
