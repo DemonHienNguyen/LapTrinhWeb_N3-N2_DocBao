@@ -14,11 +14,17 @@
     <aside class="dashboard-sidebar" aria-label="Điều hướng quản trị">
       <a class="dashboard-brand" href="../index.html">TIN TỨC<span>24H</span></a>
       <p class="dashboard-label">KHU VỰC QUẢN TRỊ</p>
+      <!-- Mỗi link #tab mở 1 tab bên phải (xem js/pages/admin.js) -->
+      <nav class="dashboard-nav" id="admin-tabs">
+        <a href="#overview" data-tab-link="overview">Tổng quan</a>
+        <a href="#articles" data-tab-link="articles">Bài viết</a>
+        <a href="#users" data-tab-link="users">Người dùng</a>
+        <a href="#categories" data-tab-link="categories">Chuyên mục</a>
+        <a href="#comments" data-tab-link="comments">Bình luận</a>
+      </nav>
+      <p class="dashboard-label">LỐI TẮT</p>
       <nav class="dashboard-nav">
-        <a class="is-current" href="admin.html" aria-current="page">Tổng quan</a>
-        <a href="#articles">Quản lý bài viết</a>
         <a href="editor.html">Viết bài mới</a>
-        <a href="#members">Thành viên</a>
         <a href="../index.html#latest">Xem trang tin</a>
         <a href="profile.html">Trang cá nhân</a>
       </nav>
@@ -26,37 +32,211 @@
     </aside>
 
     <section class="dashboard-main">
-      <p class="section-kicker">BẢNG ĐIỀU KHIỂN</p>
-      <h1>Quản trị nội dung</h1>
-      <p class="dashboard-intro">Xin chào <strong id="admin-name">Quản trị viên</strong>. Đây là khung quản trị Tin Tức 24h.</p>
+      <!-- ===== Tab: Tổng quan ===== -->
+      <section class="admin-tab" id="tab-overview" data-tab="overview" aria-labelledby="overview-title">
+        <p class="section-kicker">BẢNG ĐIỀU KHIỂN</p>
+        <h1 id="overview-title">Quản trị nội dung</h1>
+        <p class="dashboard-intro">Xin chào <strong id="admin-name">Quản trị viên</strong>. Đây là khung quản trị Tin Tức 24h.</p>
 
-      <div class="admin-stats" aria-label="Thống kê quản trị">
-        <article class="dashboard-card stat-card"><span>Bài viết</span><strong>—</strong><small>Chưa kết nối API</small></article>
-        <article class="dashboard-card stat-card"><span>Thành viên</span><strong>—</strong><small>Chưa kết nối API</small></article>
-        <article class="dashboard-card stat-card"><span>Chờ duyệt</span><strong>—</strong><small>Chưa kết nối API</small></article>
-      </div>
-
-      <section class="dashboard-card admin-section" id="articles">
-        <div class="dashboard-card-heading">
-          <div><p class="section-kicker">NỘI DUNG</p><h2>Quản lý bài viết</h2></div>
-          <span class="role-badge">Admin</span>
+        <div class="admin-stats" aria-label="Thống kê quản trị">
+          <a class="dashboard-card stat-card stat-link" href="#categories">
+            <span>Bài viết</span><strong id="stat-articles">—</strong><small id="stat-articles-note">Đang tải...</small>
+          </a>
+          <a class="dashboard-card stat-card stat-link" href="#users">
+            <span>Người dùng</span><strong id="stat-users">—</strong><small id="stat-users-note">Đang tải...</small>
+          </a>
+          <a class="dashboard-card stat-card stat-link" href="#categories">
+            <span>Chuyên mục</span><strong id="stat-categories">—</strong><small id="stat-categories-note">Đang tải...</small>
+          </a>
         </div>
-        <p>Khung danh sách và thao tác bài viết sẽ được bổ sung khi backend có API quản trị.</p>
       </section>
 
-      <section class="dashboard-card admin-section" id="members">
-        <p class="section-kicker">TÀI KHOẢN</p>
-        <h2>Quản lý thành viên</h2>
-        <p>Khung quản lý thành viên sẽ được kết nối với API phân quyền ở backend.</p>
+      <!-- ===== Tab: Bài viết ===== -->
+      <section class="admin-tab" id="tab-articles" data-tab="articles" aria-labelledby="articles-title" hidden>
+        <div class="admin-tab-head">
+          <div><p class="section-kicker">NỘI DUNG</p><h1 id="articles-title">Quản lý bài viết</h1></div>
+          <a class="btn btn-primary" href="editor.html">+ Viết bài mới</a>
+        </div>
+        <div class="dashboard-card">
+          <p class="muted">Danh sách & kiểm duyệt bài viết sẽ được bổ sung khi backend có API quản trị bài viết.</p>
+        </div>
+      </section>
+
+      <!-- ===== Tab: Người dùng ===== -->
+      <section class="admin-tab" id="tab-users" data-tab="users" aria-labelledby="users-title" hidden>
+        <div class="admin-tab-head">
+          <div><p class="section-kicker">TÀI KHOẢN</p><h1 id="users-title">Quản lý người dùng</h1></div>
+        </div>
+
+        <div class="dashboard-card">
+          <form class="admin-toolbar" id="users-filter" role="search">
+            <label class="sr-only" for="users-search">Tìm người dùng</label>
+            <input id="users-search" type="search" placeholder="Tìm theo tên hoặc email..." autocomplete="off">
+            <label class="sr-only" for="users-role">Lọc vai trò</label>
+            <select id="users-role">
+              <option value="">Mọi vai trò</option>
+              <option value="member">Thành viên</option>
+              <option value="admin">Quản trị viên</option>
+            </select>
+            <label class="sr-only" for="users-status">Lọc trạng thái</label>
+            <select id="users-status">
+              <option value="">Mọi trạng thái</option>
+              <option value="active">Đang hoạt động</option>
+              <option value="locked">Đã khóa</option>
+            </select>
+          </form>
+
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th scope="col">Người dùng</th>
+                  <th scope="col">Vai trò</th>
+                  <th scope="col">Trạng thái</th>
+                  <th scope="col" class="text-right">Bài viết</th>
+                  <th scope="col">Ngày tạo</th>
+                  <th scope="col" class="actions"><span class="sr-only">Thao tác</span></th>
+                </tr>
+              </thead>
+              <tbody id="users-body"></tbody>
+            </table>
+          </div>
+          <div class="admin-pager" id="users-pager" hidden>
+            <span class="muted" id="users-pager-info"></span>
+            <div>
+              <button class="btn btn-small" type="button" id="users-prev">‹ Trước</button>
+              <button class="btn btn-small" type="button" id="users-next">Sau ›</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Tab: Chuyên mục ===== -->
+      <section class="admin-tab" id="tab-categories" data-tab="categories" aria-labelledby="categories-title" hidden>
+        <div class="admin-tab-head">
+          <div><p class="section-kicker">PHÂN LOẠI</p><h1 id="categories-title">Quản lý chuyên mục</h1></div>
+        </div>
+
+        <div class="admin-alert" id="category-alert" role="alert" hidden>
+          <div>
+            <strong id="category-alert-title">Không thể xóa chuyên mục</strong>
+            <p id="category-alert-text"></p>
+          </div>
+          <button type="button" class="admin-alert-close" id="category-alert-close" aria-label="Đóng thông báo">×</button>
+        </div>
+
+        <div class="admin-split">
+          <form class="dashboard-card category-form" id="category-form" novalidate>
+            <h2 id="category-form-title">Thêm chuyên mục</h2>
+            <label for="category-name">Tên chuyên mục <span class="required" aria-hidden="true">*</span></label>
+            <input id="category-name" name="name" maxlength="100" required autocomplete="off" placeholder="VD: Thể thao">
+            <p class="field-error" id="category-name-error"></p>
+
+            <label for="category-slug">Slug</label>
+            <input id="category-slug" name="slug" maxlength="120" autocomplete="off" placeholder="the-thao" aria-describedby="category-slug-hint">
+            <p class="field-hint" id="category-slug-hint">Bỏ trống để tự sinh từ tên.</p>
+
+            <label for="category-description">Mô tả</label>
+            <textarea id="category-description" name="description" rows="3" maxlength="1000"></textarea>
+
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit" id="category-submit">Thêm</button>
+              <button class="btn" type="button" id="category-cancel" hidden>Hủy</button>
+            </div>
+          </form>
+
+          <div class="dashboard-card">
+            <div class="admin-toolbar">
+              <label class="sr-only" for="categories-search">Tìm chuyên mục</label>
+              <input id="categories-search" type="search" placeholder="Tìm chuyên mục..." autocomplete="off">
+            </div>
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Chuyên mục</th>
+                    <th scope="col" class="text-right">Bài viết</th>
+                    <th scope="col" class="actions"><span class="sr-only">Thao tác</span></th>
+                  </tr>
+                </thead>
+                <tbody id="categories-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Tab: Bình luận ===== -->
+      <section class="admin-tab" id="tab-comments" data-tab="comments" aria-labelledby="comments-title" hidden>
+        <div class="admin-tab-head">
+          <div><p class="section-kicker">CỘNG ĐỒNG</p><h1 id="comments-title">Kiểm duyệt bình luận</h1></div>
+        </div>
+
+        <div class="dashboard-card">
+          <form class="admin-toolbar" id="comments-filter" role="search">
+            <label class="sr-only" for="comments-search">Tìm bình luận</label>
+            <input id="comments-search" type="search" placeholder="Tìm theo nội dung, người viết, bài viết..." autocomplete="off">
+            <label class="check-label">
+              <input type="checkbox" id="comments-flagged-only" checked> Chỉ hiện nghi vi phạm
+            </label>
+          </form>
+
+          <div class="bulk-bar" id="comments-bulk" hidden>
+            <span id="comments-bulk-count"></span>
+            <button class="btn btn-small btn-danger" type="button" id="comments-bulk-delete">Xóa các bình luận đã chọn</button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th scope="col" class="col-check">
+                    <input type="checkbox" id="comments-check-all" aria-label="Chọn tất cả bình luận đang hiển thị">
+                  </th>
+                  <th scope="col">Bình luận</th>
+                  <th scope="col">Bài viết</th>
+                  <th scope="col">Thời gian</th>
+                  <th scope="col" class="actions"><span class="sr-only">Thao tác</span></th>
+                </tr>
+              </thead>
+              <tbody id="comments-body"></tbody>
+            </table>
+          </div>
+          <div class="admin-pager" id="comments-pager" hidden>
+            <span class="muted" id="comments-pager-info"></span>
+            <div>
+              <button class="btn btn-small" type="button" id="comments-prev">‹ Trước</button>
+              <button class="btn btn-small" type="button" id="comments-next">Sau ›</button>
+            </div>
+          </div>
+          <p class="field-hint">Bình luận bị đánh dấu khi chứa từ ngữ trong danh sách cấm, chứa liên kết, hoặc bị người dùng báo cáo.</p>
+        </div>
       </section>
     </section>
   </main>
 
+  <!-- Hộp xác nhận dùng chung cho mọi thao tác nguy hiểm -->
+  <dialog class="confirm-dialog" id="admin-confirm" aria-labelledby="admin-confirm-title">
+    <form method="dialog">
+      <h2 id="admin-confirm-title"></h2>
+      <p id="admin-confirm-text"></p>
+      <div class="form-actions">
+        <button class="btn" value="cancel">Hủy</button>
+        <button class="btn btn-primary" value="confirm" id="admin-confirm-ok">Đồng ý</button>
+      </div>
+    </form>
+  </dialog>
+
   <footer id="app-footer"></footer>
   <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
   <script src="../js/utils.js"></script>
   <script src="../js/auth.js"></script>
   <script src="../js/layout.js"></script>
+  <!-- admin.js chứa phần dùng chung (tab, hộp xác nhận); mỗi tab 1 file riêng -->
   <script src="../js/pages/admin.js"></script>
+  <script src="../js/pages/admin-users.js"></script>
+  <script src="../js/pages/admin-categories.js"></script>
+  <script src="../js/pages/admin-comments.js"></script>
 </body>
 </html>

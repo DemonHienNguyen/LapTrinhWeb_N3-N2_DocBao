@@ -104,6 +104,7 @@ const api = {
   get: (path, params) => request(path, { params }),
   post: (path, body) => request(path, { method: "POST", body }),
   put: (path, body) => request(path, { method: "PUT", body }),
+  patch: (path, body) => request(path, { method: "PATCH", body }),
   delete: (path) => request(path, { method: "DELETE" }),
   // Upload 1 file dạng multipart/form-data: await api.upload("/uploads", file)
   upload: (path, file, fieldName = "file") => {
