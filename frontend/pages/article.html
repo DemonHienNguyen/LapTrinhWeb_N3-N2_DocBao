@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Đọc bài viết trên Tin Tức 24h">
-  <title>Bài viết | Tin Tức 24h</title>
+  <meta name="description" content="Đọc bài viết trên BáoZ">
+  <title>Bài viết | BáoZ</title>
   <link rel="icon" href="../assets/images/logo.svg">
   <link rel="stylesheet" href="../css/style.css">
 </head>
@@ -49,7 +49,10 @@
 
       <div class="article-footer-actions">
         <a class="article-back-link" href="../index.html#latest">← Quay lại danh sách tin</a>
-        <button class="btn btn-small" type="button" id="copy-link">Sao chép liên kết</button>
+        <div class="article-actions">
+          <button class="btn btn-small" type="button" id="save-article" aria-pressed="false">Lưu bài viết</button>
+          <button class="btn btn-small" type="button" id="copy-link">Sao chép liên kết</button>
+        </div>
       </div>
     </article>
 
@@ -114,6 +117,18 @@
     </div>
   </div>
 
+  <!-- Hộp xác nhận trong trang (thay cho confirm mặc định của trình duyệt) -->
+  <dialog class="confirm-dialog" id="comment-confirm" aria-labelledby="comment-confirm-title">
+    <form method="dialog">
+      <h2 id="comment-confirm-title">Xóa bình luận?</h2>
+      <p id="comment-confirm-text">Bình luận sẽ bị xóa và không thể khôi phục.</p>
+      <div class="form-actions">
+        <button class="btn" value="cancel">Hủy</button>
+        <button class="btn btn-primary" id="comment-confirm-ok" value="confirm">Xóa bình luận</button>
+      </div>
+    </form>
+  </dialog>
+
   <footer id="app-footer"></footer>
 
   <script src="../js/config.js"></script>
@@ -123,6 +138,7 @@
   <script src="../js/layout.js"></script>
   <script src="../js/news-data.js"></script>
   <script src="../js/news-service.js"></script>
+  <script src="../js/saved.js"></script>
   <script src="../js/pages/article.js"></script>
 </body>
 </html>

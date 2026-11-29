@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bài viết của tôi | BáoZ</title>
+  <link rel="icon" href="../assets/images/logo.svg">
+  <!-- Quill.js: trình soạn thảo trực quan cho modal sửa bài -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-root="../">
+  <header id="app-header"></header>
+
+  <main class="container dashboard-layout" id="profile-dashboard" hidden>
+    <aside class="dashboard-sidebar" aria-label="Điều hướng trang cá nhân">
+      <a class="dashboard-brand" href="../index.html" aria-label="BáoZ – tin tức của thế hệ mới"><span class="brand-lockup"><span class="brand-word">Báo</span><span class="brand-z">Z</span></span><span class="brand-tagline">TIN TỨC CỦA THẾ HỆ MỚI</span></a>
+      <p class="dashboard-label">KHU VỰC THÀNH VIÊN</p>
+      <nav class="dashboard-nav">
+        <a href="profile.html">Tổng quan</a>
+        <a href="profile-info.html">Hồ sơ cá nhân</a>
+        <a href="profile-password.html">Đổi mật khẩu</a>
+        <a class="is-current" href="profile-articles.html" aria-current="page">Bài viết của tôi</a>
+        <a href="profile-saved.html">Tin đã lưu</a>
+      </nav>
+      <button class="dashboard-logout" type="button" data-logout>Đăng xuất</button>
+    </aside>
+
+    <section class="dashboard-main">
+      <p class="section-kicker">TÀI KHOẢN CỦA BẠN</p>
+      <h1>Bài viết của tôi</h1>
+      <p class="dashboard-intro">Theo dõi trạng thái duyệt và chỉnh sửa các bài bạn đã gửi.</p>
+      <p class="profile-demo-note" id="profile-demo-note" hidden>Backend chưa chạy hoặc chưa có API hồ sơ – thay đổi đang được lưu tạm trên trình duyệt (demo).</p>
+
+      <section class="dashboard-card">
+        <div class="dashboard-card-heading">
+          <div>
+            <p class="section-kicker">NỘI DUNG</p>
+            <h2>Danh sách bài viết (<span id="my-articles-count">0</span>)</h2>
+          </div>
+          <div class="status-legend" aria-label="Chú thích trạng thái">
+            <span class="status-badge status-draft">Bản nháp</span>
+            <span class="status-badge status-pending">Chờ duyệt</span>
+            <span class="status-badge status-published">Đã duyệt</span>
+            <span class="status-badge status-rejected">Từ chối</span>
+          </div>
+        </div>
+        <p class="muted" id="my-articles-source" hidden></p>
+        <div class="table-wrap">
+          <table class="my-articles-table">
+            <thead>
+              <tr>
+                <th scope="col">Tiêu đề bài viết</th>
+                <th scope="col">Chuyên mục</th>
+                <th scope="col">Ngày tạo</th>
+                <th scope="col">Lượt xem</th>
+                <th scope="col">Trạng thái</th>
+                <th scope="col" class="actions">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="my-articles-body">
+              <tr><td colspan="6" class="muted">Đang tải bài viết...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <!-- Modal sửa bài viết -->
+  <div class="modal-overlay" id="article-edit-modal" hidden>
+    <div class="modal-dialog modal-dialog-lg" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+      <button class="modal-close" type="button" data-close-modal aria-label="Đóng">×</button>
+      <h2 id="edit-modal-title">Sửa bài viết</h2>
+      <form class="edit-article-form" id="edit-article-form" novalidate>
+        <div class="form-field">
+          <label for="edit-title">Tiêu đề</label>
+          <input type="text" id="edit-title" name="title" maxlength="255" required>
+          <p class="field-error" id="edit-title-error" role="alert"></p>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="edit-category">Chuyên mục</label>
+            <select id="edit-category" name="category_id" required></select>
+          </div>
+          <div class="form-field">
+            <label for="edit-thumbnail">Ảnh bìa</label>
+            <input type="url" id="edit-thumbnail" name="thumbnail_url" placeholder="Dán URL ảnh hoặc chọn ảnh từ máy">
+            <div class="thumb-picker">
+              <input class="sr-only" type="file" id="edit-thumb-file" accept="image/jpeg,image/png,image/webp,image/gif">
+              <label class="btn btn-small" for="edit-thumb-file">Chọn ảnh từ máy</label>
+              <span class="muted" id="edit-thumb-file-note">JPG, PNG, WEBP hoặc GIF, tối đa 5 MB.</span>
+            </div>
+            <p class="field-error" id="edit-thumbnail-error" role="alert"></p>
+          </div>
+        </div>
+        <img class="edit-thumb-preview" id="edit-thumb-preview" alt="Xem trước ảnh bìa" hidden>
+        <div class="form-field">
+          <label for="edit-summary">Tóm tắt</label>
+          <textarea id="edit-summary" name="summary" rows="2" maxlength="500"></textarea>
+        </div>
+        <div class="form-field">
+          <label id="edit-content-label">Nội dung</label>
+          <div class="quill-wrap" id="edit-content-wrap">
+            <div id="edit-content" aria-labelledby="edit-content-label"></div>
+          </div>
+          <p class="field-error" id="edit-content-error" role="alert"></p>
+        </div>
+        <p class="muted" id="edit-hint">Sau khi sửa, bài viết sẽ quay về trạng thái <strong>Chờ duyệt</strong> để quản trị viên kiểm tra lại.</p>
+        <div class="modal-actions">
+          <button class="btn" type="button" data-close-modal>Hủy</button>
+          <button class="btn btn-primary" type="submit" id="edit-save">Lưu thay đổi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Hộp xác nhận trong trang (thay cho confirm mặc định của trình duyệt) -->
+  <dialog class="confirm-dialog" id="profile-confirm" aria-labelledby="profile-confirm-title">
+    <form method="dialog">
+      <h2 id="profile-confirm-title">Xác nhận</h2>
+      <p id="profile-confirm-text"></p>
+      <div class="form-actions">
+        <button class="btn" value="cancel">Hủy</button>
+        <button class="btn btn-primary" id="profile-confirm-ok" value="confirm">Đồng ý</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer id="app-footer"></footer>
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/layout.js"></script>
+  <script src="../js/news-data.js"></script>
+  <script src="../js/news-service.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+  <script src="../js/pages/profile.js"></script>
+</body>
+</html>

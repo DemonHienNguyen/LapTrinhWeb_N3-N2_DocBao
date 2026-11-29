@@ -449,6 +449,7 @@ def list_admin_articles(
         q=keyword,
         category_id=filter_category,
         author_id=filter_author,
+        exclude_drafts=True,
         page=current_page,
         page_size=current_page_size,
     )

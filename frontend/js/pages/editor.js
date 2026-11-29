@@ -21,6 +21,12 @@ const EDITOR_API = {
   upload: "/uploads",
 };
 
+// Admin sửa bài của mọi tác giả ở mọi trạng thái -> dùng API quản trị
+// (API /articles/{id} chỉ trả về bài đã xuất bản và luôn ép bài về pending khi lưu)
+const ADMIN_ARTICLE_API = {
+  article: (id) => `/admin/articles/${encodeURIComponent(id)}`,
+};
+
 // Vai trò được vào trang soạn bài
 const EDITOR_ROLES = ["admin", "editor", "author", "member"];
 
@@ -56,6 +62,11 @@ const state = {
 };
 
 let quill;
+let isAdmin = false;
+
+function articleEndpoint(id) {
+  return isAdmin ? ADMIN_ARTICLE_API.article(id) : EDITOR_API.article(id);
+}
 
 // ---------- Khởi động ----------
 if (AUTH.requireAnyRole(EDITOR_ROLES)) {
@@ -63,6 +74,7 @@ if (AUTH.requireAnyRole(EDITOR_ROLES)) {
 }
 
 async function initEditorPage() {
+  isAdmin = AUTH.hasAnyRole(["admin"]);
   $("editor-page").hidden = false;
   $("btn-cancel").href = AUTH.hasAnyRole(["admin"]) ? "admin.html" : "profile.html";
 
@@ -422,7 +434,7 @@ async function loadArticle(id) {
   $("editor-loading").hidden = false;
   $("article-form").classList.add("is-disabled");
   try {
-    const response = await api.get(EDITOR_API.article(id));
+    const response = await api.get(articleEndpoint(id));
     const article = (response && response.data) || response || {};
 
     $("title").value = article.title || "";
@@ -489,10 +501,20 @@ function applyMode() {
   }
   $("meta-status").textContent = status ? (STATUS_LABELS[status] || status) : "Bài mới";
 
+  // Admin sửa bài của tác giả khác: trạng thái bài được giữ nguyên khi lưu
+  const adminEdit = isAdmin && isEdit;
+
   // Cảnh báo pending: luôn hiện ở chế độ sửa, nội dung tuỳ trạng thái hiện tại
   const alert = $("pending-alert");
   alert.hidden = !isEdit;
   alert.classList.toggle("is-strong", status === "published");
+  const adminAlertText = {
+    pending: "Bạn đang sửa bài với quyền quản trị. Bài vẫn ở trạng thái <b>Chờ duyệt</b> sau khi lưu — " +
+      "bấm <b>Duyệt</b> ở trang quản trị để đăng lên trang tin.",
+    published: "Bạn đang sửa bài với quyền quản trị. Bài vẫn <b>hiển thị trên trang tin</b> sau khi lưu.",
+    rejected: "Bạn đang sửa bài với quyền quản trị. Bài vẫn ở trạng thái <b>Từ chối</b> sau khi lưu.",
+    draft: "Bạn đang sửa bài với quyền quản trị. Bài vẫn là <b>Bản nháp</b> của tác giả sau khi lưu.",
+  };
   const alertText = {
     published: "Bài viết này <b>đang hiển thị trên trang tin</b>. Khi lưu thay đổi, bài sẽ chuyển về trạng thái " +
       "<b>Chờ duyệt (pending)</b> và <b>tạm ẩn</b> cho đến khi biên tập viên duyệt lại.",
@@ -502,11 +524,14 @@ function applyMode() {
     draft: "Bài viết đang là <b>Bản nháp</b>. Khi bấm <b>Gửi duyệt</b>, bài sẽ chuyển sang trạng thái " +
       "<b>Chờ duyệt (pending)</b> và chưa hiển thị cho đến khi được duyệt.",
   };
-  $("pending-alert-text").innerHTML = alertText[status] || alertText.draft;
+  const textFor = adminEdit ? adminAlertText : alertText;
+  $("pending-alert-text").innerHTML = textFor[status] || textFor.draft;
 
-  // Bài đã xuất bản: không cho "lưu nháp" (sẽ âm thầm gỡ bài) – chỉ cập nhật & gửi duyệt
-  $("btn-draft").hidden = isEdit && (status === "published" || status === "pending");
-  $("btn-submit").textContent = !isEdit ? "Gửi duyệt"
+  // Bài đã xuất bản: không cho "lưu nháp" (sẽ âm thầm gỡ bài) – chỉ cập nhật & gửi duyệt.
+  // Admin sửa bài của tác giả khác: giữ nguyên trạng thái nên chỉ có 1 nút lưu.
+  $("btn-draft").hidden = adminEdit || (isEdit && (status === "published" || status === "pending"));
+  $("btn-submit").textContent = adminEdit ? "Lưu thay đổi"
+    : !isEdit ? "Gửi duyệt"
     : status === "published" ? "Cập nhật & gửi duyệt"
       : status === "pending" ? "Lưu thay đổi"
         : status === "rejected" ? "Gửi duyệt lại" : "Gửi duyệt";
@@ -650,7 +675,8 @@ async function save(action) {
   if (!validate(action)) return;
 
   // Sửa bài đã xuất bản -> bắt buộc xác nhận chuyển pending
-  if (state.articleId && state.originalStatus === "published") {
+  // (admin giữ nguyên trạng thái nên không cần xác nhận)
+  if (!isAdmin && state.articleId && state.originalStatus === "published") {
     const confirmed = await confirmPending();
     if (!confirmed) return;
   }
@@ -665,8 +691,9 @@ async function save(action) {
   button.textContent = "Đang lưu...";
 
   try {
-    const response = state.articleId
-      ? await api.put(EDITOR_API.article(state.articleId), payload)
+    const wasEditing = Boolean(state.articleId);
+    const response = wasEditing
+      ? await api.put(articleEndpoint(state.articleId), payload)
       : await api.post(EDITOR_API.articles, payload);
     const saved = (response && response.data) || response || {};
 
@@ -678,7 +705,18 @@ async function save(action) {
     $("meta-updated").textContent = formatDateTime(saved.updated_at || new Date());
     state.savedSnapshot = snapshot();
 
-    showToast(status === "draft" ? "Đã lưu bản nháp." : "Đã gửi bài viết, đang chờ duyệt.", "success");
+    showToast(
+      isAdmin && wasEditing
+        ? "Đã lưu thay đổi cho bài viết."
+        : status === "draft" ? "Đã lưu bản nháp." : "Đã gửi bài viết, đang chờ duyệt.",
+      "success",
+    );
+
+    // Gửi duyệt xong thì rời trang soạn bài và về trang chủ
+    if (status === "pending" && !isAdmin) {
+      const root = document.body.dataset.root || "../";
+      setTimeout(() => { window.location.href = `${root}index.html`; }, 700);
+    }
   } catch (error) {
     showToast(`Lưu thất bại: ${error.message}`, "error");
   } finally {

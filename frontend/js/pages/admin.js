@@ -33,6 +33,60 @@ const ADMIN = {
     });
   },
 
+  // Hộp nhập nội dung dùng chung (không dùng prompt mặc định của trình duyệt).
+  // Trả về Promise<string|null>: null khi người dùng bấm Hủy.
+  promptText({
+    title,
+    message,
+    placeholder = "",
+    confirmText = "Xác nhận",
+    danger = false,
+    requiredMessage = "Vui lòng nhập nội dung.",
+  }) {
+    const dialog = document.getElementById("admin-reason");
+    const form = document.getElementById("admin-reason-form");
+    const input = document.getElementById("admin-reason-input");
+    const error = document.getElementById("admin-reason-error");
+    const okButton = document.getElementById("admin-reason-ok");
+
+    document.getElementById("admin-reason-title").textContent = title;
+    document.getElementById("admin-reason-text").textContent = message;
+    okButton.textContent = confirmText;
+    okButton.classList.toggle("btn-danger-solid", danger);
+    okButton.classList.toggle("btn-primary", !danger);
+    input.value = "";
+    input.placeholder = placeholder;
+    error.textContent = "";
+
+    if (typeof dialog.showModal !== "function") {
+      const answer = window.prompt(message, "");
+      return Promise.resolve(answer && answer.trim() ? answer.trim() : null);
+    }
+
+    const onSubmit = (event) => {
+      if (event.submitter && event.submitter.value === "cancel") return;
+      if (!input.value.trim()) {
+        event.preventDefault();
+        error.textContent = requiredMessage;
+        input.focus();
+        return;
+      }
+      dialog.close("confirm");
+    };
+    input.oninput = () => { error.textContent = ""; };
+    form.addEventListener("submit", onSubmit);
+    dialog.returnValue = "";
+    dialog.showModal();
+    input.focus();
+
+    return new Promise((resolve) => {
+      dialog.addEventListener("close", () => {
+        form.removeEventListener("submit", onSubmit);
+        resolve(dialog.returnValue === "confirm" ? input.value.trim() : null);
+      }, { once: true });
+    });
+  },
+
   // Dòng thông báo chiếm cả bảng: đang tải / trống / lỗi
   tableMessage(tbody, columns, message, type = "muted") {
     const className = type === "error" ? "text-error" : "muted";

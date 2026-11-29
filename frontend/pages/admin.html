@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Quản trị | Tin Tức 24h</title>
+  <title>Quản trị | BáoZ</title>
   <link rel="icon" href="../assets/images/logo.svg">
   <link rel="stylesheet" href="../css/style.css">
 </head>
@@ -12,7 +12,7 @@
 
   <main class="container dashboard-layout" id="admin-dashboard" hidden>
     <aside class="dashboard-sidebar" aria-label="Điều hướng quản trị">
-      <a class="dashboard-brand" href="../index.html">TIN TỨC<span>24H</span></a>
+      <a class="dashboard-brand" href="../index.html" aria-label="BáoZ – tin tức của thế hệ mới"><span class="brand-lockup"><span class="brand-word">Báo</span><span class="brand-z">Z</span></span><span class="brand-tagline">TIN TỨC CỦA THẾ HỆ MỚI</span></a>
       <p class="dashboard-label">KHU VỰC QUẢN TRỊ</p>
       <!-- Mỗi link #tab mở 1 tab bên phải (xem js/pages/admin.js) -->
       <nav class="dashboard-nav" id="admin-tabs">
@@ -22,12 +22,6 @@
         <a href="#categories" data-tab-link="categories">Chuyên mục</a>
         <a href="#comments" data-tab-link="comments">Bình luận</a>
       </nav>
-      <p class="dashboard-label">LỐI TẮT</p>
-      <nav class="dashboard-nav">
-        <a href="editor.html">Viết bài mới</a>
-        <a href="../index.html#latest">Xem trang tin</a>
-        <a href="profile.html">Trang cá nhân</a>
-      </nav>
       <button class="dashboard-logout" type="button" data-logout>Đăng xuất</button>
     </aside>
 
@@ -36,7 +30,7 @@
       <section class="admin-tab" id="tab-overview" data-tab="overview" aria-labelledby="overview-title">
         <p class="section-kicker">BẢNG ĐIỀU KHIỂN</p>
         <h1 id="overview-title">Quản trị nội dung</h1>
-        <p class="dashboard-intro">Xin chào <strong id="admin-name">Quản trị viên</strong>. Đây là khung quản trị Tin Tức 24h.</p>
+        <p class="dashboard-intro">Xin chào <strong id="admin-name">Quản trị viên</strong>. Đây là khung quản trị BáoZ.</p>
 
         <div class="admin-stats" aria-label="Thống kê quản trị">
           <a class="dashboard-card stat-card stat-link" href="#categories">
@@ -58,7 +52,41 @@
           <a class="btn btn-primary" href="editor.html">+ Viết bài mới</a>
         </div>
         <div class="dashboard-card">
-          <p class="muted">Danh sách & kiểm duyệt bài viết sẽ được bổ sung khi backend có API quản trị bài viết.</p>
+          <form class="admin-toolbar" id="articles-filter" role="search">
+            <label class="sr-only" for="articles-search">Tìm bài viết</label>
+            <input id="articles-search" type="search" placeholder="Tìm theo tiêu đề hoặc tóm tắt..." autocomplete="off">
+            <label class="sr-only" for="articles-status">Lọc trạng thái</label>
+            <select id="articles-status">
+              <option value="pending">Chờ duyệt</option>
+              <option value="published">Đã duyệt</option>
+              <option value="rejected">Từ chối</option>
+              <option value="">Tất cả</option>
+            </select>
+          </form>
+
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th scope="col">Bài viết</th>
+                  <th scope="col">Tác giả</th>
+                  <th scope="col">Chuyên mục</th>
+                  <th scope="col">Ngày tạo</th>
+                  <th scope="col">Trạng thái</th>
+                  <th scope="col" class="actions"><span class="sr-only">Thao tác</span></th>
+                </tr>
+              </thead>
+              <tbody id="articles-body"></tbody>
+            </table>
+          </div>
+          <div class="admin-pager" id="articles-pager" hidden>
+            <span class="muted" id="articles-pager-info"></span>
+            <div>
+              <button class="btn btn-small" type="button" id="articles-prev">‹ Trước</button>
+              <button class="btn btn-small" type="button" id="articles-next">Sau ›</button>
+            </div>
+          </div>
+          <p class="field-hint">Bài viết thành viên gửi lên nằm ở trạng thái <strong>Chờ duyệt</strong>. Bấm <strong>Duyệt</strong> để đăng ngay, hoặc <strong>Từ chối</strong> kèm lý do để tác giả sửa lại.</p>
         </div>
       </section>
 
@@ -227,6 +255,22 @@
     </form>
   </dialog>
 
+  <!-- Hộp nhập lý do (từ chối / gỡ bài) — thay cho prompt mặc định của trình duyệt -->
+  <dialog class="confirm-dialog" id="admin-reason" aria-labelledby="admin-reason-title">
+    <form method="dialog" id="admin-reason-form">
+      <h2 id="admin-reason-title">Từ chối bài viết</h2>
+      <p id="admin-reason-text"></p>
+      <label class="sr-only" for="admin-reason-input">Lý do</label>
+      <textarea id="admin-reason-input" rows="3" maxlength="500"
+        placeholder="VD: Thông tin chưa được kiểm chứng, cần bổ sung nguồn..."></textarea>
+      <p class="field-error" id="admin-reason-error"></p>
+      <div class="form-actions">
+        <button class="btn" value="cancel">Hủy</button>
+        <button class="btn btn-danger-solid" value="confirm" id="admin-reason-ok">Từ chối bài</button>
+      </div>
+    </form>
+  </dialog>
+
   <footer id="app-footer"></footer>
   <script src="../js/config.js"></script>
   <script src="../js/api.js"></script>
@@ -238,5 +282,6 @@
   <script src="../js/pages/admin-users.js"></script>
   <script src="../js/pages/admin-categories.js"></script>
   <script src="../js/pages/admin-comments.js"></script>
+  <script src="../js/pages/admin-articles.js"></script>
 </body>
 </html>

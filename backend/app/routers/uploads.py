@@ -11,7 +11,9 @@ from PIL import Image
 
 from app.core.security import get_optional_user
 
-UPLOAD_DIR = Path(__file__).resolve().parents[2] / "uploads"
+# Thư mục ẩn (.uploads): Live Server bỏ qua các thư mục bắt đầu bằng dấu chấm,
+# nên upload ảnh không làm trang đang sửa tự tải lại.
+UPLOAD_DIR = Path(__file__).resolve().parents[2] / ".uploads"
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 MAX_FILE_SIZE = 5 * 1024 * 1024  # 5 MB
@@ -80,8 +82,11 @@ def _validate_and_process(data: bytes) -> tuple[bytes, str, str]:
 router = APIRouter(tags=["Upload"])
 
 
-async def _handle_upload(file: UploadFile, user: Optional[object]) -> dict:
-    data = await file.read()
+def save_uploaded_image(data: bytes) -> dict:
+    """Kiểm tra, nén và ghi ảnh vào thư mục uploads; trả về URL công khai.
+
+    Dùng chung cho API upload và API ảnh đại diện.
+    """
     processed, fmt, _ = _validate_and_process(data)
 
     filename = f"{uuid.uuid4().hex}{EXTENSION_BY_FORMAT[fmt]}"
@@ -94,6 +99,10 @@ async def _handle_upload(file: UploadFile, user: Optional[object]) -> dict:
         "format": fmt.lower(),
         "size": len(processed),
     }
+
+
+async def _handle_upload(file: UploadFile, user: Optional[object]) -> dict:
+    return save_uploaded_image(await file.read())
 
 
 @router.post("/upload")

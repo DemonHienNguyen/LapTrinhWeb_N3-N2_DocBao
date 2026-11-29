@@ -41,8 +41,8 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title=settings.APP_NAME, lifespan=lifespan)
 
-# Ph?c v? file ?nh d? upload
-_UPLOAD_DIR = Path(__file__).resolve().parents[1] / "uploads"
+# Phục vụ file ảnh đã upload (thư mục ẩn để Live Server không reload khi ghi ảnh)
+_UPLOAD_DIR = Path(__file__).resolve().parents[1] / ".uploads"
 _UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 app.mount("/uploads", StaticFiles(directory=str(_UPLOAD_DIR)), name="uploads")
 

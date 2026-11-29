@@ -1,4 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="8" fill="#2563eb"/>
-  <text x="16" y="21" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">KS</text>
+  <defs>
+    <linearGradient id="baoz-z" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff7a00"/>
+      <stop offset="0.55" stop-color="#f9a800"/>
+      <stop offset="1" stop-color="#ffd83d"/>
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="8" fill="#202622"/>
+  <text x="16" y="23" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="900" text-anchor="middle" letter-spacing="-1">
+    <tspan fill="#fff">B</tspan><tspan fill="url(#baoz-z)" font-style="italic">Z</tspan>
+  </text>
 </svg>

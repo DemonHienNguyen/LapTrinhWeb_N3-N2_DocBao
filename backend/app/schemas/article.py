@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Literal
 from urllib.parse import urlparse
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -72,7 +73,8 @@ class ArticleWriteRequest(BaseModel):
     """Body dùng chung cho POST /api/articles và PUT /api/articles/{id}.
 
     `sapo` là tên field phía frontend, được gộp vào `summary` của database.
-    `status` do server tự quyết định theo role nên không nhận từ client.
+    `status`: `draft` = lưu nháp (không gửi duyệt), `pending` = gửi duyệt. Bỏ trống thì
+    server tự quyết định theo role (admin -> published, member -> pending).
     """
 
     model_config = ConfigDict(extra="ignore", populate_by_name=True)
@@ -85,6 +87,9 @@ class ArticleWriteRequest(BaseModel):
     thumbnail_url: str | None = Field(default=None, max_length=500)
     tags: list[str] = Field(default_factory=list, max_length=10)
     author_id: int | None = None
+    status: Literal["draft", "pending"] | None = Field(
+        default=None, description="draft = lưu nháp (không gửi duyệt), pending = gửi duyệt"
+    )
 
     @field_validator("title")
     @classmethod

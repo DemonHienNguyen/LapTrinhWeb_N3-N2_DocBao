@@ -65,6 +65,18 @@ def _clean_article_content(raw_content: str) -> str:
     return content
 
 
+def _create_status(requested: str | None, admin: bool) -> str:
+    """Trạng thái khi tạo bài: lưu nháp giữ draft, còn lại admin đăng ngay / member chờ duyệt."""
+    if (requested or "").lower() == "draft":
+        return "draft"
+    return "published" if admin else "pending"
+
+
+def _update_status(requested: str | None) -> str:
+    """Trạng thái khi member sửa bài: lưu nháp giữ draft, còn lại đưa về chờ duyệt."""
+    return "draft" if (requested or "").lower() == "draft" else "pending"
+
+
 def _ensure_category_exists(db: Session, category_id: int) -> None:
     if category_crud.get_category_by_id(db, category_id) is None:
         raise HTTPException(
@@ -89,6 +101,7 @@ def get_articles(
     tag_slug: str | None = Query(default=None),
     q: str | None = Query(default=None, max_length=200),
     is_featured: bool | None = Query(default=None),
+    sort: str = Query(default="newest", pattern="^(newest|oldest|views|title)$"),
     page: int = Query(default=1, ge=1),
     limit: int = Query(default=10, ge=1, le=50),
     db: Session = Depends(get_db),
@@ -100,6 +113,7 @@ def get_articles(
         tag_slug=tag_slug,
         q=q,
         is_featured=is_featured,
+        sort=sort,
         page=page,
         limit=limit,
     )
@@ -115,8 +129,19 @@ def get_articles(
 
 @router.get("/{slug}", response_model=ArticleDetailOut)
 def get_article_detail(slug: str, db: Session = Depends(get_db)):
-    """Lấy chi tiết bài viết theo slug, tự động tăng lượt xem và kèm bài liên quan."""
-    article, related = article_crud.get_published_article_by_slug(db, slug)
+    """Lấy chi tiết bài viết theo slug (hoặc id số), tự động tăng lượt xem và kèm bài liên quan."""
+    key = slug.strip()
+    if key.isdigit():
+        # Cho phép link dạng article.html?id=<id> / GET /articles/<id>: đổi id sang slug của bài đã xuất bản
+        by_id = article_crud.get_article_by_id(db, int(key))
+        if by_id is None or by_id.status != "published":
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Không tìm thấy bài viết",
+            )
+        key = by_id.slug
+
+    article, related = article_crud.get_published_article_by_slug(db, key)
     if article is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -136,8 +161,9 @@ def create_article(
 
     - HTML nội dung được làm sạch bằng bleach (chống XSS).
     - Tag chưa tồn tại sẽ được tạo tự động và gắn vào bài.
-    - Member: bài luôn ở trạng thái `pending` (chờ duyệt).
-    - Admin: bài được `published` ngay.
+    - Member: bài luôn ở trạng thái `pending` (chờ duyệt), trừ khi gửi `status="draft"`
+      (lưu nháp, không gửi duyệt).
+    - Admin: bài được `published` ngay, trừ khi lưu nháp.
     - `author_id` nếu có phải là chính mình (admin được gán cho người khác).
     """
     _ensure_category_exists(db, data.category_id)
@@ -165,7 +191,7 @@ def create_article(
         thumbnail_url=data.thumbnail_url,
         author_id=author_id,
         category_id=data.category_id,
-        status="published" if _is_admin(current_user) else "pending",
+        status=_create_status(data.status, _is_admin(current_user)),
         tags=data.tags,
     )
     return _serialize_detail(article)
@@ -222,8 +248,8 @@ def update_article(
         content=_clean_article_content(data.content),
         thumbnail_url=data.thumbnail_url,
         category_id=data.category_id,
-        # Member sửa bài (kể cả bài đã duyệt) -> luôn quay về chờ duyệt
-        status=article.status if admin else "pending",
+        # Member sửa bài (kể cả bài đã duyệt) -> quay về chờ duyệt, trừ khi lưu nháp
+        status=article.status if admin else _update_status(data.status),
         author_id=author_id,
         tags=data.tags,
     )

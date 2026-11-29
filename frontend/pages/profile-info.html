@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hồ sơ cá nhân | BáoZ</title>
+  <link rel="icon" href="../assets/images/logo.svg">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-root="../">
+  <header id="app-header"></header>
+
+  <main class="container dashboard-layout" id="profile-dashboard" hidden>
+    <aside class="dashboard-sidebar" aria-label="Điều hướng trang cá nhân">
+      <a class="dashboard-brand" href="../index.html" aria-label="BáoZ – tin tức của thế hệ mới"><span class="brand-lockup"><span class="brand-word">Báo</span><span class="brand-z">Z</span></span><span class="brand-tagline">TIN TỨC CỦA THẾ HỆ MỚI</span></a>
+      <p class="dashboard-label">KHU VỰC THÀNH VIÊN</p>
+      <nav class="dashboard-nav">
+        <a href="profile.html">Tổng quan</a>
+        <a class="is-current" href="profile-info.html" aria-current="page">Hồ sơ cá nhân</a>
+        <a href="profile-password.html">Đổi mật khẩu</a>
+        <a href="profile-articles.html">Bài viết của tôi</a>
+        <a href="profile-saved.html">Tin đã lưu</a>
+      </nav>
+      <button class="dashboard-logout" type="button" data-logout>Đăng xuất</button>
+    </aside>
+
+    <section class="dashboard-main">
+      <p class="section-kicker">TÀI KHOẢN CỦA BẠN</p>
+      <h1>Hồ sơ cá nhân</h1>
+      <p class="dashboard-intro">Cập nhật họ tên và ảnh đại diện hiển thị trên trang tin.</p>
+      <p class="profile-demo-note" id="profile-demo-note" hidden>Backend chưa chạy hoặc chưa có API hồ sơ – thay đổi đang được lưu tạm trên trình duyệt (demo).</p>
+
+      <section class="dashboard-card profile-section">
+        <div class="dashboard-card-heading">
+          <div>
+            <p class="section-kicker">HỒ SƠ</p>
+            <h2>Thông tin cá nhân</h2>
+          </div>
+          <span class="role-badge" id="profile-role">Thành viên</span>
+        </div>
+
+        <div class="profile-grid">
+          <div class="avatar-panel">
+            <div class="avatar-frame" id="avatar-frame">
+              <img id="avatar-preview" alt="Ảnh đại diện" hidden>
+              <span class="avatar-initial" id="avatar-initial" aria-hidden="true">T</span>
+            </div>
+            <input class="sr-only" type="file" id="avatar-input" accept="image/png, image/jpeg, image/webp">
+            <div class="avatar-actions">
+              <label class="btn btn-small avatar-pick" for="avatar-input">Chọn ảnh</label>
+              <button class="btn btn-small btn-primary" type="button" id="avatar-save" disabled>Lưu ảnh đại diện</button>
+              <button class="btn btn-small" type="button" id="avatar-cancel" hidden>Hủy</button>
+            </div>
+            <p class="muted avatar-hint" id="avatar-hint">PNG, JPG hoặc WEBP · tối đa 2MB</p>
+          </div>
+
+          <form class="profile-form" id="profile-form" novalidate>
+            <div class="form-field">
+              <label for="profile-full-name">Họ và tên</label>
+              <input type="text" id="profile-full-name" name="full_name" maxlength="100" autocomplete="name" required>
+              <p class="field-error" id="profile-full-name-error" role="alert"></p>
+            </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label for="profile-email-input">Email</label>
+                <input type="email" id="profile-email-input" readonly>
+              </div>
+              <div class="form-field">
+                <label for="profile-role-input">Vai trò</label>
+                <input type="text" id="profile-role-input" readonly>
+              </div>
+            </div>
+            <dl class="profile-details">
+              <div><dt>Họ tên / tài khoản</dt><dd id="profile-name-detail">—</dd></div>
+              <div><dt>Email</dt><dd id="profile-email">Chưa có trong token</dd></div>
+              <div><dt>Mã người dùng</dt><dd id="profile-subject">—</dd></div>
+              <div><dt>Ngày tham gia</dt><dd id="profile-joined">—</dd></div>
+            </dl>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit" id="profile-save">Lưu thông tin</button>
+              <button class="btn" type="reset" id="profile-reset">Hoàn tác</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer id="app-footer"></footer>
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/layout.js"></script>
+  <script src="../js/news-data.js"></script>
+  <script src="../js/news-service.js"></script>
+  <script src="../js/pages/profile.js"></script>
+</body>
+</html>

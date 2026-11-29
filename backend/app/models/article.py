@@ -10,7 +10,7 @@ class Article(Base):
     __tablename__ = "articles"
     __table_args__ = (
         CheckConstraint(
-            "status IN ('pending', 'published', 'rejected')",
+            "status IN ('draft', 'pending', 'published', 'rejected')",
             name="ck_articles_status",
         ),
     )

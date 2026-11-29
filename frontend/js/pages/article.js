@@ -119,6 +119,29 @@ document.getElementById("copy-link").addEventListener("click", async () => {
   }
 });
 
+// Nút "Lưu bài viết": thêm/bỏ bài khỏi danh sách Tin đã lưu (lưu trên trình duyệt)
+function initSaveButton(article) {
+  const button = document.getElementById("save-article");
+  if (!button) return;
+
+  const sync = () => {
+    const saved = SAVED.has(article);
+    button.textContent = saved ? "Đã lưu bài viết" : "Lưu bài viết";
+    button.classList.toggle("is-saved", saved);
+    button.setAttribute("aria-pressed", saved ? "true" : "false");
+  };
+
+  sync();
+  button.addEventListener("click", () => {
+    const saved = SAVED.toggle(article);
+    sync();
+    showToast(
+      saved ? "Đã lưu bài viết. Xem lại ở Trang cá nhân → Tin đã lưu." : "Đã bỏ lưu bài viết.",
+      saved ? "success" : "info",
+    );
+  });
+}
+
 async function initArticle() {
   if (!articleSlug && !articleId) {
     showNotFound();
@@ -137,6 +160,7 @@ async function initArticle() {
   renderTags(article);
   document.getElementById("article-source-note").hidden = source !== "mock";
   pageMain.setAttribute("aria-busy", "false");
+  initSaveButton(article);
   COMMENTS.init(article);
   renderRelated(article);
 }
@@ -491,6 +515,25 @@ const COMMENTS = (() => {
     }
   });
 
+  // Hộp xác nhận trong trang (không dùng confirm mặc định của trình duyệt)
+  function askConfirm({ title, message, confirmText = "Đồng ý", danger = false }) {
+    const dialog = document.getElementById("comment-confirm");
+    if (!dialog || typeof dialog.showModal !== "function") {
+      return Promise.resolve(window.confirm(`${title}\n\n${message}`));
+    }
+    const okButton = document.getElementById("comment-confirm-ok");
+    document.getElementById("comment-confirm-title").textContent = title;
+    document.getElementById("comment-confirm-text").textContent = message;
+    okButton.textContent = confirmText;
+    okButton.classList.toggle("btn-danger-solid", danger);
+    okButton.classList.toggle("btn-primary", !danger);
+    dialog.returnValue = "";
+    dialog.showModal();
+    return new Promise((resolve) => {
+      dialog.addEventListener("close", () => resolve(dialog.returnValue === "confirm"), { once: true });
+    });
+  }
+
   // ---------- Xóa bình luận của chính mình ----------
   list.addEventListener("click", async (event) => {
     const button = event.target.closest("[data-delete-comment]");
@@ -502,7 +545,13 @@ const COMMENTS = (() => {
       showToast("Bạn chỉ có thể xóa bình luận của chính mình.", "warning");
       return;
     }
-    if (!confirm("Bạn có chắc muốn xóa bình luận này?")) return;
+    const confirmed = await askConfirm({
+      title: "Xóa bình luận?",
+      message: "Bình luận của bạn sẽ bị xóa và không thể khôi phục.",
+      confirmText: "Xóa bình luận",
+      danger: true,
+    });
+    if (!confirmed) return;
 
     button.disabled = true;
     button.textContent = "Đang xóa...";

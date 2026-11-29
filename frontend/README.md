@@ -17,7 +17,11 @@ frontend/
 │   ├── article.html       # Trang chi tiết bài viết
 │   ├── login.html         # Đăng nhập
 │   ├── register.html      # Đăng ký thành viên
-│   ├── profile.html       # Trang cá nhân (cần JWT member/admin)
+│   ├── profile.html           # Trang cá nhân – Tổng quan (cần JWT member/admin)
+│   ├── profile-info.html      # Trang cá nhân – Hồ sơ cá nhân & ảnh đại diện
+│   ├── profile-password.html  # Trang cá nhân – Đổi mật khẩu
+│   ├── profile-articles.html  # Trang cá nhân – Bài viết của tôi
+│   ├── profile-saved.html     # Trang cá nhân – Tin đã lưu (lưu trên trình duyệt)
 │   └── admin.html         # Trang quản trị (cần JWT admin)
 ├── css/
 │   └── style.css          # Style chung, đổi màu ở :root
@@ -28,6 +32,7 @@ frontend/
 │   ├── layout.js          # Chèn header/menu/footer vào mọi trang
 │   ├── news-data.js       # Dữ liệu bài viết mẫu dùng chung
 │   ├── auth.js            # Đọc role trong JWT và kiểm soát menu/trang
+│   ├── saved.js           # Lưu / bỏ lưu bài viết cho mục "Tin đã lưu" (localStorage)
 │   └── pages/             # Mỗi trang 1 file JS riêng
 │       ├── home.js
 │       ├── article.js
@@ -45,7 +50,7 @@ frontend/
 
 **Bước 2: mở frontend bằng Live Server.** Trong VS Code, cài extension *Live Server* (Ritwick Dey), chuột phải `frontend/index.html` → **Open with Live Server**. Trang mở ở `http://127.0.0.1:5500/index.html` và tự tải lại khi bạn lưu file.
 
-Trang chủ hiển thị giao diện đọc tin mẫu. Bấm **Demo API** trên menu để thử thêm / sửa / xoá item qua backend, rồi mở MySQL Workbench xem bảng `items` thay đổi theo.
+Trang chủ hiển thị tin từ backend. Bấm **Bài viết** trên menu để xem danh sách bài viết đầy đủ (lọc theo chuyên mục, tag, từ khoá, sắp xếp) lấy trực tiếp từ API `/api/articles`.
 
 Khi chưa đăng nhập, menu có **Đăng nhập** và **Đăng ký**. Đăng ký tạo tài khoản `member`; admin phải được tạo riêng từ backend. Sau khi đăng nhập, thành viên vào **Trang cá nhân**, admin thấy thêm **Quản trị**.
 
@@ -107,7 +112,7 @@ Lưu ý khi tạo trang:
 |---|---|
 | "Không kết nối được backend..." | Backend chưa chạy, hoặc `API_BASE_URL` trong `js/config.js` sai cổng |
 | "Backend chạy nhưng MySQL lỗi" | Xem mục *Lỗi hay gặp* trong `backend/README.md` |
-| Console (F12) báo `blocked by CORS policy` | Kiểm tra `CORS_ORIGINS` trong `backend/.env`, sửa xong nhớ chạy lại backend |
+| Console (F12) báo `blocked by CORS policy`, backend log có `OPTIONS ... 400` | Origin của trang không nằm trong `CORS_ORIGINS` (Live Server nhảy cổng 5500 → 5501 → 8080). Dev đã cho phép mọi cổng `localhost`/`127.0.0.1` qua `CORS_ORIGIN_REGEX`; sửa `.env` xong nhớ chạy lại backend |
 | Menu/header không hiện | Sai `data-root` ở thẻ `<body>`, hoặc sai đường dẫn file JS. Mở F12 → Console để xem lỗi |
 | Sửa code mà trang không đổi | Tải lại cứng: `Ctrl + F5` |
 

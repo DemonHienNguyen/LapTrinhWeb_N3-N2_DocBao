@@ -35,6 +35,17 @@ def list_featured_articles(db: Session, *, limit: int = 5) -> list[Article]:
     return list(db.scalars(stmt))
 
 
+def _article_order(sort: str | None):
+    """Thứ tự sắp xếp danh sách bài viết công khai (khớp với frontend)."""
+    if sort == "oldest":
+        return (Article.created_at.asc(), Article.id.asc())
+    if sort == "views":
+        return (Article.views_count.desc(), Article.created_at.desc(), Article.id.desc())
+    if sort == "title":
+        return (Article.title.asc(), Article.id.asc())
+    return (Article.created_at.desc(), Article.id.desc())
+
+
 def list_published_articles(
     db: Session,
     *,
@@ -42,10 +53,11 @@ def list_published_articles(
     tag_slug: str | None = None,
     q: str | None = None,
     is_featured: bool | None = None,
+    sort: str = "newest",
     page: int = 1,
     limit: int = 10,
 ) -> tuple[list[Article], int]:
-    """Lấy danh sách bài viết đã xuất bản có lọc, tìm kiếm và phân trang."""
+    """Lấy danh sách bài viết đã xuất bản có lọc, tìm kiếm, sắp xếp và phân trang."""
     filters = [Article.status == "published"]
 
     if is_featured is not None:
@@ -76,7 +88,7 @@ def list_published_articles(
         select(Article)
         .options(*_article_eager_options())
         .where(*filters)
-        .order_by(Article.created_at.desc(), Article.id.desc())
+        .order_by(*_article_order(sort))
         .offset(offset)
         .limit(limit)
     )
@@ -91,6 +103,7 @@ def list_articles_for_admin(
     q: str | None = None,
     category_id: int | None = None,
     author_id: int | None = None,
+    exclude_drafts: bool = False,
     page: int = 1,
     page_size: int = 10,
 ) -> tuple[list[Article], int]:
@@ -99,6 +112,9 @@ def list_articles_for_admin(
 
     if status:
         filters.append(Article.status == status)
+    elif exclude_drafts:
+        # Bản nháp là việc riêng của tác giả, không đưa vào danh sách kiểm duyệt
+        filters.append(Article.status != "draft")
     if category_id is not None:
         filters.append(Article.category_id == category_id)
     if author_id is not None:

@@ -22,6 +22,11 @@ class Settings(BaseSettings):
 
     # Chuỗi các origin cách nhau bằng dấu phẩy, hoặc "*"
     CORS_ORIGINS: str = "*"
+    # Regex origin được phép thêm. Mặc định cho phép mọi cổng trên máy local vì
+    # Live Server có thể nhảy 5500 -> 5501 -> 5502 khi cổng bị chiếm (bị chặn CORS,
+    # OPTIONS trả 400 "Disallowed CORS origin"). Deploy thật: đặt rỗng trong .env
+    # để chỉ dùng danh sách CORS_ORIGINS.
+    CORS_ORIGIN_REGEX: str = r"^http://(localhost|127\.0\.0\.1)(:\d+)?$"
 
     JWT_SECRET_KEY: str = Field(min_length=32)
     JWT_ACCESS_TOKEN_MINUTES: int = Field(default=60, ge=5, le=1440)
