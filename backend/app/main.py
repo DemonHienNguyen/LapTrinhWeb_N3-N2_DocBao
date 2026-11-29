@@ -15,7 +15,7 @@ from sqlalchemy.exc import OperationalError
 from app import models  # noqa: F401 - import để SQLAlchemy biết các bảng
 from app.core.config import settings
 from app.db.session import Base, engine
-from app.routers import admin, articles, auth, categories, health, tags, uploads, users
+from app.routers import admin, articles, auth, categories, health, tags, uploads, users, comments
 
 # Console Windows mặc định cp1252: in tiếng Việt sẽ lỗi khi stdout bị chuyển hướng
 # (chạy nền, ghi log ra file). Ép UTF-8 để server khởi động được ở mọi terminal.
@@ -59,6 +59,7 @@ app.add_middleware(
 # Mọi API đều bắt đầu bằng /api. Thêm router mới thì include ở đây.
 app.include_router(health.router, prefix="/api")
 app.include_router(auth.router, prefix="/api")
+app.include_router(comments.router, prefix="/api")
 app.include_router(articles.router, prefix="/api")
 app.include_router(categories.router, prefix="/api")
 app.include_router(tags.router, prefix="/api")

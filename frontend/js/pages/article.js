@@ -189,15 +189,24 @@ const COMMENTS = (() => {
   }
 
   // ---------- Chuẩn hoá dữ liệu ----------
+  function decodeHtmlEntities(value) {
+    if (typeof value !== "string" || !value.includes("&")) return String(value ?? "");
+    const textareaEl = document.createElement("textarea");
+    textareaEl.innerHTML = value;
+    return textareaEl.value;
+  }
+
   function normalizeComment(raw) {
     if (!raw) return null;
     const user = raw.user && typeof raw.user === "object" ? raw.user : {};
+    const rawContent = String(raw.content ?? "");
     return {
       id: raw.id ?? raw.comment_id,
       userId: String(raw.user_id ?? user.id ?? ""),
       name: user.full_name || user.username || user.name || raw.full_name || raw.username || raw.user_name || raw.author_name || "Người dùng",
       avatar: user.avatar_url || raw.avatar_url || "",
-      content: String(raw.content ?? ""),
+      // Backend đã html.escape() nội dung khi lưu; giải mã một lớp ở chế độ API để tránh escape lặp khi render bằng escapeHtml().
+      content: mode === "api" ? decodeHtmlEntities(rawContent) : rawContent,
       createdAt: raw.created_at || raw.createdAt || new Date().toISOString(),
     };
   }
