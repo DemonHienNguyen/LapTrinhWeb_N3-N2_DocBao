@@ -3,6 +3,7 @@
 Chạy:  uvicorn app.main:app --reload
 Tài liệu API tự sinh: http://127.0.0.1:8000/docs
 """
+import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -14,7 +15,13 @@ from sqlalchemy.exc import OperationalError
 from app import models  # noqa: F401 - import để SQLAlchemy biết các bảng
 from app.core.config import settings
 from app.db.session import Base, engine
-from app.routers import admin, articles, auth, categories, health, tags, uploads
+from app.routers import admin, articles, auth, categories, health, tags, uploads, users
+
+# Console Windows mặc định cp1252: in tiếng Việt sẽ lỗi khi stdout bị chuyển hướng
+# (chạy nền, ghi log ra file). Ép UTF-8 để server khởi động được ở mọi terminal.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors="replace")
 
 
 @asynccontextmanager
@@ -43,6 +50,8 @@ app.mount("/uploads", StaticFiles(directory=str(_UPLOAD_DIR)), name="uploads")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
+    # Cho phép thêm origin local khác cổng (Live Server đổi cổng khi 5500 bị chiếm)
+    allow_origin_regex=settings.CORS_ORIGIN_REGEX or None,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -54,6 +63,7 @@ app.include_router(articles.router, prefix="/api")
 app.include_router(categories.router, prefix="/api")
 app.include_router(tags.router, prefix="/api")
 app.include_router(uploads.router, prefix="/api")
+app.include_router(users.router, prefix="/api")
 app.include_router(admin.router, prefix="/api")
 
 
