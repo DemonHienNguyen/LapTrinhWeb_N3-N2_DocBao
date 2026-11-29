@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Đăng nhập tài khoản Tin Tức 24h">
   <title>Đăng nhập | Tin Tức 24h</title>
   <link rel="icon" href="../assets/images/logo.svg">
   <link rel="stylesheet" href="../css/style.css">
@@ -13,20 +14,33 @@
     <section class="auth-card" aria-labelledby="login-title">
       <h1 class="auth-title" id="login-title">Đăng nhập</h1>
       <p class="auth-subtitle">Đăng nhập để tiếp tục đọc và quản lý tài khoản của bạn.</p>
-      <form class="auth-form" id="login-form">
+
+      <form class="auth-form" id="login-form" novalidate>
         <div class="auth-field">
-          <input id="login-email" name="email" type="email" autocomplete="username" required placeholder=" ">
+          <input id="login-email" name="email" type="email" autocomplete="username" inputmode="email"
+            maxlength="320" required placeholder=" " aria-describedby="login-email-error">
           <label for="login-email">Email</label>
           <span aria-hidden="true"></span>
         </div>
-        <div class="auth-field">
-          <input id="login-password" name="password" type="password" autocomplete="current-password" required placeholder=" ">
+        <p class="field-error" id="login-email-error" hidden></p>
+
+        <div class="auth-field auth-field-password">
+          <input id="login-password" name="password" type="password" autocomplete="current-password"
+            maxlength="128" required placeholder=" " aria-describedby="login-password-error">
           <label for="login-password">Mật khẩu</label>
           <span aria-hidden="true"></span>
+          <button class="password-toggle" type="button" data-toggle-password="login-password"
+            aria-label="Hiện mật khẩu" aria-pressed="false">Hiện</button>
         </div>
-        <p class="auth-error" id="login-error" role="alert" hidden></p>
+        <p class="field-error" id="login-password-error" hidden></p>
+
+        <div class="auth-alert" id="login-error" role="alert" hidden>
+          <strong class="auth-alert-title" id="login-error-title"></strong>
+          <p class="auth-alert-text" id="login-error-text"></p>
+        </div>
+
         <button class="auth-submit" id="login-submit" type="submit">Đăng nhập</button>
-        <p class="auth-switch">Chưa có tài khoản? <a href="register.html">Đăng ký thành viên</a></p>
+        <p class="auth-switch">Chưa có tài khoản? <a href="register.html" data-auth-switch>Đăng ký thành viên</a></p>
         <a class="auth-back" href="../index.html">← Trở về trang chủ</a>
       </form>
     </section>
@@ -36,6 +50,7 @@
   <script src="../js/api.js"></script>
   <script src="../js/utils.js"></script>
   <script src="../js/auth.js"></script>
+  <script src="../js/auth-form.js"></script>
   <script src="../js/pages/login.js"></script>
 </body>
 </html>

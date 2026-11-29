@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Đăng ký thành viên Tin Tức 24h">
   <title>Đăng ký | Tin Tức 24h</title>
   <link rel="icon" href="../assets/images/logo.svg">
   <link rel="stylesheet" href="../css/style.css">
@@ -13,30 +14,55 @@
     <section class="auth-card auth-card-register" aria-labelledby="register-title">
       <h1 class="auth-title" id="register-title">Tạo tài khoản</h1>
       <p class="auth-subtitle">Đăng ký thành viên để lưu lại hành trình đọc tin của bạn.</p>
-      <form class="auth-form" id="register-form">
+
+      <form class="auth-form" id="register-form" novalidate>
         <div class="auth-field">
-          <input id="register-name" name="name" type="text" autocomplete="name" maxlength="100" required placeholder=" ">
+          <input id="register-name" name="name" type="text" autocomplete="name" maxlength="100"
+            required placeholder=" " aria-describedby="register-name-error">
           <label for="register-name">Họ và tên</label>
           <span aria-hidden="true"></span>
         </div>
+        <p class="field-error" id="register-name-error" hidden></p>
+
         <div class="auth-field">
-          <input id="register-email" name="email" type="email" autocomplete="email" required placeholder=" ">
+          <input id="register-email" name="email" type="email" autocomplete="email" inputmode="email"
+            maxlength="320" required placeholder=" " aria-describedby="register-email-error">
           <label for="register-email">Email</label>
           <span aria-hidden="true"></span>
         </div>
-        <div class="auth-field">
-          <input id="register-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required placeholder=" ">
+        <p class="field-error" id="register-email-error" hidden></p>
+
+        <div class="auth-field auth-field-password">
+          <input id="register-password" name="password" type="password" autocomplete="new-password"
+            maxlength="128" required placeholder=" " aria-describedby="register-password-error password-strength">
           <label for="register-password">Mật khẩu (ít nhất 8 ký tự)</label>
           <span aria-hidden="true"></span>
+          <button class="password-toggle" type="button" data-toggle-password="register-password"
+            aria-label="Hiện mật khẩu" aria-pressed="false">Hiện</button>
         </div>
-        <div class="auth-field">
-          <input id="register-confirm-password" name="confirm_password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required placeholder=" ">
+        <p class="field-error" id="register-password-error" hidden></p>
+        <div class="password-strength" id="password-strength" data-level="0" aria-live="polite">
+          <div class="password-strength-bar"><i></i><i></i><i></i></div>
+          <small class="password-strength-text" id="password-strength-text">Dùng chữ hoa, chữ thường, số và ký tự đặc biệt để mật khẩu mạnh hơn.</small>
+        </div>
+
+        <div class="auth-field auth-field-password">
+          <input id="register-confirm-password" name="confirm_password" type="password" autocomplete="new-password"
+            maxlength="128" required placeholder=" " aria-describedby="register-confirm-password-error">
           <label for="register-confirm-password">Nhập lại mật khẩu</label>
           <span aria-hidden="true"></span>
+          <button class="password-toggle" type="button" data-toggle-password="register-confirm-password"
+            aria-label="Hiện mật khẩu" aria-pressed="false">Hiện</button>
         </div>
-        <p class="auth-error" id="register-error" role="alert" hidden></p>
+        <p class="field-error" id="register-confirm-password-error" hidden></p>
+
+        <div class="auth-alert" id="register-error" role="alert" hidden>
+          <strong class="auth-alert-title" id="register-error-title"></strong>
+          <p class="auth-alert-text" id="register-error-text"></p>
+        </div>
+
         <button class="auth-submit" id="register-submit" type="submit">Đăng ký</button>
-        <p class="auth-switch">Đã có tài khoản? <a href="login.html">Đăng nhập</a></p>
+        <p class="auth-switch">Đã có tài khoản? <a href="login.html" data-auth-switch>Đăng nhập</a></p>
         <a class="auth-back" href="../index.html">← Trở về trang chủ</a>
       </form>
     </section>
@@ -46,6 +72,7 @@
   <script src="../js/api.js"></script>
   <script src="../js/utils.js"></script>
   <script src="../js/auth.js"></script>
+  <script src="../js/auth-form.js"></script>
   <script src="../js/pages/register.js"></script>
 </body>
 </html>

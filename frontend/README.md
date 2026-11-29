@@ -110,3 +110,16 @@ Lưu ý khi tạo trang:
 | Console (F12) báo `blocked by CORS policy` | Kiểm tra `CORS_ORIGINS` trong `backend/.env`, sửa xong nhớ chạy lại backend |
 | Menu/header không hiện | Sai `data-root` ở thẻ `<body>`, hoặc sai đường dẫn file JS. Mở F12 → Console để xem lỗi |
 | Sửa code mà trang không đổi | Tải lại cứng: `Ctrl + F5` |
+
+## 6. Trang tin tức (FE1-02 · FE1-03 · FE1-04)
+
+| Trang | File | Ghi chú |
+|---|---|---|
+| Trang chủ | `index.html` + `js/pages/home.js` | Tin nổi bật (`is_featured`), tin mới nhất có phân trang, lọc nhanh chuyên mục, đọc nhiều, tag nổi bật, ô tìm kiếm |
+| Danh mục & Tìm kiếm | `pages/items.html`, `pages/category.html` + `js/pages/items.js` | Tham số `category_slug`, `tag_slug`, `q` (hoặc `search`), `sort=newest\|oldest\|views\|title`, `page` |
+| Chi tiết bài viết | `pages/article.html?slug=...` (hoặc `?id=...`) + `js/pages/article.js` | Breadcrumb, sapo, tác giả, ngày, lượt xem, ảnh, nội dung HTML (đã lọc XSS), tags, bài liên quan |
+| Đăng nhập / Đăng ký | `pages/login.html`, `pages/register.html` + `js/auth-form.js` | Validate từng ô, báo lỗi 401 / 403 (bị khóa) / 409 / 422, lưu `token` + `user` vào `localStorage`, chuyển về trang trước (`?redirect=`) |
+
+- `js/news-service.js` gọi `GET /api/articles`, `GET /api/articles/:slug`, `GET /api/categories`, `GET /api/tags` qua `api.js`. Nếu backend chưa chạy hoặc chưa có route, tự dùng dữ liệu mẫu trong `js/news-data.js`.
+- API danh sách có thể trả về mảng hoặc `{ items, total, page, pages }`; bài viết có thể có `category` / `author` / `tags` dạng object.
+- Ví dụ CRUD items gốc được chuyển sang `pages/items-demo.html` + `js/pages/items-demo.js`.

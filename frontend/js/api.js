@@ -1,14 +1,4 @@
-// Module gọi API dùng fetch: mọi trang dùng chung và tự đính kèm JWT nếu có.
-//
-// Cách dùng (trong các file js/pages/*.js):
-//   const items = await api.get("/items");
-//   const items = await api.get("/items", { q: "com" });          // -> /items?q=com
-//   const created = await api.post("/items", { name: "Trà đá", price: 5000 });
-//   await api.put("/items/1", { name: "Tên mới" });
-//   await api.delete("/items/1");
-//
-// Các hàm trả về thẳng dữ liệu JSON (đã lấy sẵn response.data).
-// Nếu lỗi, hàm sẽ throw ApiError -> bắt bằng try/catch và hiện error.message cho người dùng.
+
 
 class ApiError extends Error {
   constructor(message, status, data) {
@@ -47,14 +37,15 @@ function buildUrl(path, params) {
   return url.toString();
 }
 
-async function request(path, { method = "GET", params, body, headers = {}, timeout, ...options } = {}) {
+async function request(path, { method = "GET", params, body, headers = {}, ...options } = {}) {
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeout ?? CONFIG.API_TIMEOUT_MS);
+  const timeoutId = setTimeout(() => controller.abort(), CONFIG.API_TIMEOUT_MS);
   const requestHeaders = new Headers(headers);
   const token = localStorage.getItem(CONFIG.AUTH_TOKEN_KEY);
-  // FormData (upload file): để trình duyệt tự đặt Content-Type multipart kèm boundary
-  const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
   if (token) requestHeaders.set("Authorization", `Bearer ${token}`);
+  // FormData (upload file, vd: avatar): KHÔNG tự gán Content-Type để trình duyệt tự set
+  // "multipart/form-data; boundary=..."; còn lại gửi JSON như cũ.
+  const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
   if (body !== undefined && !isFormData && !requestHeaders.has("Content-Type")) {
     requestHeaders.set("Content-Type", "application/json");
   }
@@ -104,6 +95,7 @@ const api = {
   get: (path, params) => request(path, { params }),
   post: (path, body) => request(path, { method: "POST", body }),
   put: (path, body) => request(path, { method: "PUT", body }),
+  patch: (path, body) => request(path, { method: "PATCH", body }),
   delete: (path) => request(path, { method: "DELETE" }),
   // Upload 1 file dạng multipart/form-data: await api.upload("/uploads", file)
   upload: (path, file, fieldName = "file") => {

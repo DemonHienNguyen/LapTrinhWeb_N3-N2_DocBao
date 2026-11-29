@@ -16,6 +16,9 @@
       <p class="dashboard-label">KHU VỰC THÀNH VIÊN</p>
       <nav class="dashboard-nav">
         <a class="is-current" href="profile.html" aria-current="page">Tổng quan</a>
+        <a href="#profile-section">Hồ sơ cá nhân</a>
+        <a href="#password-section">Đổi mật khẩu</a>
+        <a href="#my-articles-section">Bài viết của tôi</a>
         <a href="../index.html#latest">Tin đã lưu</a>
         <a class="admin-only-link" id="profile-admin-link" href="admin.html" hidden>Quản trị</a>
       </nav>
@@ -25,9 +28,11 @@
     <section class="dashboard-main">
       <p class="section-kicker">TÀI KHOẢN CỦA BẠN</p>
       <h1>Xin chào, <span id="profile-name">Thành viên</span></h1>
-      <p class="dashboard-intro">Quản lý thông tin tài khoản và các hoạt động đọc tin của bạn.</p>
+      <p class="dashboard-intro">Quản lý thông tin tài khoản, ảnh đại diện, mật khẩu và các bài viết bạn đã gửi.</p>
+      <p class="profile-demo-note" id="profile-demo-note" hidden>Backend chưa chạy hoặc chưa có API hồ sơ – thay đổi đang được lưu tạm trên trình duyệt (demo).</p>
 
-      <section class="dashboard-card">
+      <!-- 1 + 2. Hồ sơ & ảnh đại diện -->
+      <section class="dashboard-card profile-section" id="profile-section">
         <div class="dashboard-card-heading">
           <div>
             <p class="section-kicker">HỒ SƠ</p>
@@ -35,26 +40,178 @@
           </div>
           <span class="role-badge" id="profile-role">Thành viên</span>
         </div>
-        <dl class="profile-details">
-          <div><dt>Họ tên / tài khoản</dt><dd id="profile-name-detail">—</dd></div>
-          <div><dt>Email</dt><dd id="profile-email">Chưa có trong token</dd></div>
-          <div><dt>Mã người dùng</dt><dd id="profile-subject">—</dd></div>
-        </dl>
+
+        <div class="profile-grid">
+          <div class="avatar-panel">
+            <div class="avatar-frame" id="avatar-frame">
+              <img id="avatar-preview" alt="Ảnh đại diện" hidden>
+              <span class="avatar-initial" id="avatar-initial" aria-hidden="true">T</span>
+            </div>
+            <input class="sr-only" type="file" id="avatar-input" accept="image/png, image/jpeg, image/webp">
+            <div class="avatar-actions">
+              <label class="btn btn-small avatar-pick" for="avatar-input">Chọn ảnh</label>
+              <button class="btn btn-small btn-primary" type="button" id="avatar-save" disabled>Lưu ảnh đại diện</button>
+              <button class="btn btn-small" type="button" id="avatar-cancel" hidden>Hủy</button>
+            </div>
+            <p class="muted avatar-hint" id="avatar-hint">PNG, JPG hoặc WEBP · tối đa 2MB</p>
+          </div>
+
+          <form class="profile-form" id="profile-form" novalidate>
+            <div class="form-field">
+              <label for="profile-full-name">Họ và tên</label>
+              <input type="text" id="profile-full-name" name="full_name" maxlength="100" autocomplete="name" required>
+              <p class="field-error" id="profile-full-name-error" role="alert"></p>
+            </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label for="profile-email-input">Email</label>
+                <input type="email" id="profile-email-input" readonly>
+              </div>
+              <div class="form-field">
+                <label for="profile-role-input">Vai trò</label>
+                <input type="text" id="profile-role-input" readonly>
+              </div>
+            </div>
+            <dl class="profile-details">
+              <div><dt>Họ tên / tài khoản</dt><dd id="profile-name-detail">—</dd></div>
+              <div><dt>Email</dt><dd id="profile-email">Chưa có trong token</dd></div>
+              <div><dt>Mã người dùng</dt><dd id="profile-subject">—</dd></div>
+              <div><dt>Ngày tham gia</dt><dd id="profile-joined">—</dd></div>
+            </dl>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit" id="profile-save">Lưu thông tin</button>
+              <button class="btn" type="reset" id="profile-reset">Hoàn tác</button>
+            </div>
+          </form>
+        </div>
       </section>
 
-      <section class="dashboard-card dashboard-hint">
-        <h2>Góc đọc của bạn</h2>
-        <p>Trang quản lý bài viết đã lưu sẽ được kết nối khi có API tương ứng.</p>
-        <a class="article-back-link" href="../index.html#latest">Khám phá tin mới →</a>
+      <!-- 3. Đổi mật khẩu -->
+      <section class="dashboard-card" id="password-section">
+        <div class="dashboard-card-heading">
+          <div>
+            <p class="section-kicker">BẢO MẬT</p>
+            <h2>Đổi mật khẩu</h2>
+          </div>
+        </div>
+        <form class="password-form" id="password-form" novalidate>
+          <div class="form-field">
+            <label for="current-password">Mật khẩu hiện tại</label>
+            <div class="password-input">
+              <input type="password" id="current-password" name="current_password" autocomplete="current-password">
+              <button class="password-toggle" type="button" data-toggle-password="current-password" aria-label="Hiện mật khẩu" aria-pressed="false">Hiện</button>
+            </div>
+            <p class="field-error" id="current-password-error" role="alert"></p>
+          </div>
+          <div class="form-row">
+            <div class="form-field">
+              <label for="new-password">Mật khẩu mới</label>
+              <div class="password-input">
+                <input type="password" id="new-password" name="new_password" autocomplete="new-password" minlength="8">
+                <button class="password-toggle" type="button" data-toggle-password="new-password" aria-label="Hiện mật khẩu" aria-pressed="false">Hiện</button>
+              </div>
+              <p class="field-error" id="new-password-error" role="alert"></p>
+            </div>
+            <div class="form-field">
+              <label for="confirm-password">Xác nhận mật khẩu mới</label>
+              <div class="password-input">
+                <input type="password" id="confirm-password" name="confirm_password" autocomplete="new-password">
+                <button class="password-toggle" type="button" data-toggle-password="confirm-password" aria-label="Hiện mật khẩu" aria-pressed="false">Hiện</button>
+              </div>
+              <p class="field-error" id="confirm-password-error" role="alert"></p>
+            </div>
+          </div>
+          <p class="muted">Mật khẩu mới tối thiểu 8 ký tự và phải khác mật khẩu hiện tại.</p>
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit" id="password-save">Đổi mật khẩu</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- 4. Bài viết của tôi -->
+      <section class="dashboard-card" id="my-articles-section">
+        <div class="dashboard-card-heading">
+          <div>
+            <p class="section-kicker">NỘI DUNG</p>
+            <h2>Bài viết của tôi (<span id="my-articles-count">0</span>)</h2>
+          </div>
+          <div class="status-legend" aria-label="Chú thích trạng thái">
+            <span class="status-badge status-pending">Chờ duyệt</span>
+            <span class="status-badge status-published">Đã duyệt</span>
+            <span class="status-badge status-rejected">Từ chối</span>
+          </div>
+        </div>
+        <p class="muted" id="my-articles-source" hidden></p>
+        <div class="table-wrap">
+          <table class="my-articles-table">
+            <thead>
+              <tr>
+                <th scope="col">Tiêu đề bài viết</th>
+                <th scope="col">Chuyên mục</th>
+                <th scope="col">Ngày tạo</th>
+                <th scope="col">Lượt xem</th>
+                <th scope="col">Trạng thái</th>
+                <th scope="col" class="actions">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="my-articles-body">
+              <tr><td colspan="6" class="muted">Đang tải bài viết...</td></tr>
+            </tbody>
+          </table>
+        </div>
       </section>
     </section>
   </main>
 
+  <!-- Modal sửa bài viết -->
+  <div class="modal-overlay" id="article-edit-modal" hidden>
+    <div class="modal-dialog modal-dialog-lg" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+      <button class="modal-close" type="button" data-close-modal aria-label="Đóng">×</button>
+      <h2 id="edit-modal-title">Sửa bài viết</h2>
+      <form class="edit-article-form" id="edit-article-form" novalidate>
+        <div class="form-field">
+          <label for="edit-title">Tiêu đề</label>
+          <input type="text" id="edit-title" name="title" maxlength="255" required>
+          <p class="field-error" id="edit-title-error" role="alert"></p>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="edit-category">Chuyên mục</label>
+            <select id="edit-category" name="category_id" required></select>
+          </div>
+          <div class="form-field">
+            <label for="edit-thumbnail">Ảnh bìa (URL)</label>
+            <input type="url" id="edit-thumbnail" name="thumbnail_url" placeholder="https://...">
+            <p class="field-error" id="edit-thumbnail-error" role="alert"></p>
+          </div>
+        </div>
+        <img class="edit-thumb-preview" id="edit-thumb-preview" alt="Xem trước ảnh bìa" hidden>
+        <div class="form-field">
+          <label for="edit-summary">Tóm tắt</label>
+          <textarea id="edit-summary" name="summary" rows="2" maxlength="500"></textarea>
+        </div>
+        <div class="form-field">
+          <label for="edit-content">Nội dung</label>
+          <textarea id="edit-content" name="content" rows="9" required></textarea>
+          <p class="field-error" id="edit-content-error" role="alert"></p>
+        </div>
+        <p class="muted">Sau khi sửa, bài viết có thể được chuyển về trạng thái <strong>Chờ duyệt</strong> để quản trị viên kiểm tra lại.</p>
+        <div class="modal-actions">
+          <button class="btn" type="button" data-close-modal>Hủy</button>
+          <button class="btn btn-primary" type="submit" id="edit-save">Lưu thay đổi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <footer id="app-footer"></footer>
   <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
   <script src="../js/utils.js"></script>
   <script src="../js/auth.js"></script>
   <script src="../js/layout.js"></script>
+  <script src="../js/news-data.js"></script>
+  <script src="../js/news-service.js"></script>
   <script src="../js/pages/profile.js"></script>
 </body>
 </html>

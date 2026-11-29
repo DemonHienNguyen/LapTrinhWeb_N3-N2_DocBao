@@ -4,15 +4,17 @@ Chạy:  uvicorn app.main:app --reload
 Tài liệu API tự sinh: http://127.0.0.1:8000/docs
 """
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import OperationalError
 
 from app import models  # noqa: F401 - import để SQLAlchemy biết các bảng
 from app.core.config import settings
 from app.db.session import Base, engine
-from app.routers import admin, articles, auth, categories, health, tags, comments
+from app.routers import admin, articles, auth, categories, health, tags, uploads, comments
 
 
 @asynccontextmanager
@@ -32,6 +34,11 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title=settings.APP_NAME, lifespan=lifespan)
 
+# Ph?c v? file ?nh d? upload
+_UPLOAD_DIR = Path(__file__).resolve().parents[1] / "uploads"
+_UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+app.mount("/uploads", StaticFiles(directory=str(_UPLOAD_DIR)), name="uploads")
+
 # CORS: cho phép trang FE (khác cổng/khác domain) gọi được API này
 app.add_middleware(
     CORSMiddleware,
@@ -47,6 +54,7 @@ app.include_router(comments.router, prefix="/api")
 app.include_router(articles.router, prefix="/api")
 app.include_router(categories.router, prefix="/api")
 app.include_router(tags.router, prefix="/api")
+app.include_router(uploads.router, prefix="/api")
 app.include_router(admin.router, prefix="/api")
 
 
