@@ -37,6 +37,7 @@ CREATE TABLE IF NOT EXISTS articles (
   author_id     INT NOT NULL,
   category_id   INT NOT NULL,
   status        ENUM('pending', 'published', 'rejected') NOT NULL DEFAULT 'pending',
+  rejection_reason VARCHAR(500) NULL,
   views_count   INT NOT NULL DEFAULT 0,
   is_featured   BOOLEAN NOT NULL DEFAULT FALSE,
   created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,

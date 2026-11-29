@@ -84,6 +84,47 @@ def list_published_articles(
     return items, total
 
 
+def list_articles_for_admin(
+    db: Session,
+    *,
+    status: str | None = None,
+    q: str | None = None,
+    category_id: int | None = None,
+    author_id: int | None = None,
+    page: int = 1,
+    page_size: int = 10,
+) -> tuple[list[Article], int]:
+    """Lấy danh sách bài viết ở mọi trạng thái cho Admin kèm lọc và phân trang."""
+    filters = []
+
+    if status:
+        filters.append(Article.status == status)
+    if category_id is not None:
+        filters.append(Article.category_id == category_id)
+    if author_id is not None:
+        filters.append(Article.author_id == author_id)
+    if q and q.strip():
+        pattern = f"%{_escape_like(q.strip())}%"
+        filters.append(
+            or_(
+                Article.title.ilike(pattern, escape="\\"),
+                Article.summary.ilike(pattern, escape="\\"),
+            )
+        )
+
+    total = db.scalar(select(func.count(Article.id)).where(*filters)) or 0
+
+    stmt = (
+        select(Article)
+        .options(*_article_eager_options())
+        .where(*filters)
+        .order_by(Article.created_at.desc(), Article.id.desc())
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+    )
+    return list(db.scalars(stmt)), total
+
+
 def get_article_by_id(db: Session, article_id: int) -> Article | None:
     """Lấy bài viết theo id (mọi trạng thái, kèm author/category/tags/images)."""
     stmt = (
@@ -206,7 +247,32 @@ def update_article(
     article.thumbnail_url = thumbnail_url
     if author_id is not None:
         article.author_id = author_id
+    # Chỉ bài bị từ chối mới giữ lý do; gửi lại/sửa bài khác thì xoá lý do cũ
+    if status != "rejected":
+        article.rejection_reason = None
     _replace_article_tags(db, article, tags)
+    db.commit()
+    return get_article_by_id(db, article.id)
+
+
+def set_article_status(
+    db: Session,
+    article: Article,
+    *,
+    status: str,
+    rejection_reason: str | None = None,
+) -> Article:
+    """Đổi trạng thái duyệt bài; bài chưa xuất bản không thể ở trạng thái nổi bật."""
+    article.status = status
+    article.rejection_reason = rejection_reason if status == "rejected" else None
+    if status != "published":
+        article.is_featured = False
+    db.commit()
+    return get_article_by_id(db, article.id)
+
+
+def set_article_featured(db: Session, article: Article, is_featured: bool) -> Article:
+    article.is_featured = is_featured
     db.commit()
     return get_article_by_id(db, article.id)
 
