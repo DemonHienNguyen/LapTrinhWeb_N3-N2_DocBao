@@ -1,10 +1,14 @@
 from sqlalchemy import func, or_, select, update
 from sqlalchemy.orm import Session, selectinload
 
+from app.core.slug import slugify
 from app.models.article import Article
 from app.models.article_tag import ArticleTag
 from app.models.category import Category
 from app.models.tag import Tag
+
+MAX_TAGS_PER_ARTICLE = 10
+MAX_TAG_NAME_LENGTH = 80
 
 
 def _article_eager_options():
@@ -78,6 +82,138 @@ def list_published_articles(
     )
     items = list(db.scalars(stmt))
     return items, total
+
+
+def get_article_by_id(db: Session, article_id: int) -> Article | None:
+    """Lấy bài viết theo id (mọi trạng thái, kèm author/category/tags/images)."""
+    stmt = (
+        select(Article)
+        .options(*_article_eager_options(), selectinload(Article.images))
+        .where(Article.id == article_id)
+    )
+    return db.scalar(stmt)
+
+
+def get_unique_article_slug(db: Session, base_text: str, current_id: int | None = None) -> str:
+    """Sinh slug duy nhất cho bài viết (thêm hậu tố -1, -2 nếu trùng)."""
+    base_slug = slugify(base_text)[:270] or "bai-viet"
+    candidate = base_slug
+    counter = 1
+    while True:
+        stmt = select(Article.id).where(Article.slug == candidate)
+        if current_id is not None:
+            stmt = stmt.where(Article.id != current_id)
+        if db.scalar(stmt) is None:
+            return candidate
+        candidate = f"{base_slug}-{counter}"
+        counter += 1
+
+
+def _normalize_tag_names(names: list[str] | None) -> list[str]:
+    """Chuẩn hoá tên tag và bỏ trùng (không phân biệt hoa/thường)."""
+    normalized: dict[str, str] = {}
+    for raw in names or []:
+        name = " ".join(str(raw).split()).lstrip("#").strip()
+        if not name:
+            continue
+        name = name[:MAX_TAG_NAME_LENGTH]
+        normalized.setdefault(name.casefold(), name)
+    return list(normalized.values())[:MAX_TAGS_PER_ARTICLE]
+
+
+def _unique_tag_slug(db: Session, name: str) -> str:
+    base_slug = slugify(name)[:90] or "tag"
+    candidate = base_slug
+    counter = 1
+    while db.scalar(select(Tag.id).where(Tag.slug == candidate)) is not None:
+        candidate = f"{base_slug}-{counter}"
+        counter += 1
+    return candidate
+
+
+def get_or_create_tags(db: Session, names: list[str] | None) -> list[Tag]:
+    """Tự động tạo tag còn thiếu và trả về danh sách Tag tương ứng."""
+    tags: list[Tag] = []
+    for name in _normalize_tag_names(names):
+        tag = db.scalar(select(Tag).where(func.lower(Tag.name) == name.lower()))
+        if tag is None:
+            tag = Tag(name=name, slug=_unique_tag_slug(db, name))
+            db.add(tag)
+            db.flush()
+        tags.append(tag)
+    return tags
+
+
+def _replace_article_tags(db: Session, article: Article, names: list[str] | None) -> None:
+    """Gắn lại toàn bộ tag của bài viết theo danh sách tên mới."""
+    for link in list(article.tag_links):
+        article.tag_links.remove(link)
+    db.flush()
+    for tag in get_or_create_tags(db, names):
+        article.tag_links.append(ArticleTag(tag=tag))
+
+
+def create_article(
+    db: Session,
+    *,
+    title: str,
+    slug: str,
+    summary: str | None,
+    content: str,
+    author_id: int,
+    category_id: int,
+    status: str,
+    thumbnail_url: str | None = None,
+    tags: list[str] | None = None,
+) -> Article:
+    """Tạo bài viết mới kèm tag (tag chưa có sẽ được tạo tự động)."""
+    article = Article(
+        title=title,
+        slug=slug,
+        summary=summary,
+        content=content,
+        thumbnail_url=thumbnail_url,
+        author_id=author_id,
+        category_id=category_id,
+        status=status,
+    )
+    db.add(article)
+    db.flush()
+    _replace_article_tags(db, article, tags)
+    db.commit()
+    return get_article_by_id(db, article.id)
+
+
+def update_article(
+    db: Session,
+    article: Article,
+    *,
+    title: str,
+    summary: str | None,
+    content: str,
+    category_id: int,
+    status: str,
+    thumbnail_url: str | None = None,
+    author_id: int | None = None,
+    tags: list[str] | None = None,
+) -> Article:
+    """Cập nhật toàn bộ nội dung bài viết và gắn lại tag."""
+    article.title = title
+    article.summary = summary
+    article.content = content
+    article.category_id = category_id
+    article.status = status
+    article.thumbnail_url = thumbnail_url
+    if author_id is not None:
+        article.author_id = author_id
+    _replace_article_tags(db, article, tags)
+    db.commit()
+    return get_article_by_id(db, article.id)
+
+
+def delete_article(db: Session, article: Article) -> None:
+    db.delete(article)
+    db.commit()
 
 
 def get_published_article_by_slug(
