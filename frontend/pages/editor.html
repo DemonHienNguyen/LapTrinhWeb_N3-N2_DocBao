@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Soạn bài viết | Tin Tức 24h</title>
+  <link rel="icon" href="../assets/images/logo.svg">
+  <!-- Quill.js: trình soạn thảo văn bản (theme "snow") -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-root="../">
+  <header id="app-header"></header>
+
+  <main class="container editor-page" id="editor-page" hidden>
+    <div class="editor-topbar">
+      <div>
+        <p class="section-kicker" id="editor-kicker">BÀI VIẾT MỚI</p>
+        <h1 id="editor-heading">Đăng bài viết</h1>
+      </div>
+      <span class="status-badge" id="article-status" hidden></span>
+    </div>
+
+    <!-- Cảnh báo pending: chỉ hiện khi đang sửa bài -->
+    <div class="pending-alert" id="pending-alert" role="note" hidden>
+      <strong>Lưu ý khi chỉnh sửa bài viết</strong>
+      <p id="pending-alert-text">Sau khi lưu thay đổi, bài viết sẽ chuyển về trạng thái <b>Chờ duyệt (pending)</b>
+        và tạm ẩn khỏi trang tin cho đến khi được biên tập viên duyệt lại.</p>
+    </div>
+
+    <div class="status status-loading" id="editor-loading" hidden>Đang tải dữ liệu bài viết...</div>
+
+    <form class="editor-layout" id="article-form" novalidate>
+      <!-- Cột trái: nội dung chính -->
+      <section class="editor-main">
+        <div class="card">
+          <div class="field">
+            <div class="field-head">
+              <label for="title">Tiêu đề <span class="required" aria-hidden="true">*</span></label>
+              <span class="char-count" id="title-count" aria-live="polite">0/200</span>
+            </div>
+            <input id="title" name="title" type="text" maxlength="200" required
+              placeholder="Nhập tiêu đề bài viết" autocomplete="off" aria-describedby="title-error">
+            <p class="field-error" id="title-error"></p>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label for="sapo">Sapo (tóm tắt) <span class="required" aria-hidden="true">*</span></label>
+              <span class="char-count" id="sapo-count" aria-live="polite">0/300</span>
+            </div>
+            <textarea id="sapo" name="sapo" rows="3" maxlength="300" required
+              placeholder="Đoạn mở đầu ngắn gọn, hiển thị dưới tiêu đề và ở danh sách tin"
+              aria-describedby="sapo-error"></textarea>
+            <p class="field-error" id="sapo-error"></p>
+          </div>
+
+          <div class="field">
+            <div class="field-head">
+              <label id="content-label">Nội dung <span class="required" aria-hidden="true">*</span></label>
+              <span class="char-count" id="content-count">0 từ</span>
+            </div>
+            <div class="quill-wrap" id="quill-wrap">
+              <div id="content-editor" aria-labelledby="content-label"></div>
+            </div>
+            <p class="field-hint">Bấm biểu tượng ảnh trên thanh công cụ, kéo thả hoặc dán ảnh để chèn. Ảnh JPG/PNG/WEBP/GIF, tối đa 5 MB.</p>
+            <p class="field-error" id="content-error"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Cột phải: thiết lập & xuất bản -->
+      <aside class="editor-side">
+        <div class="card publish-box">
+          <h2>Xuất bản</h2>
+          <dl class="publish-meta">
+            <div><dt>Trạng thái</dt><dd id="meta-status">Bài mới</dd></div>
+            <div><dt>Cập nhật</dt><dd id="meta-updated">—</dd></div>
+          </dl>
+          <div class="publish-actions">
+            <button class="btn" type="submit" data-action="draft" id="btn-draft">Lưu nháp</button>
+            <button class="btn btn-primary" type="submit" data-action="submit" id="btn-submit">Gửi duyệt</button>
+          </div>
+          <a class="btn btn-block" id="btn-cancel" href="admin.html">Hủy</a>
+        </div>
+
+        <div class="card">
+          <label for="category">Chuyên mục <span class="required" aria-hidden="true">*</span></label>
+          <select id="category" name="category" required aria-describedby="category-error">
+            <option value="">— Chọn chuyên mục —</option>
+          </select>
+          <p class="field-error" id="category-error"></p>
+        </div>
+
+        <div class="card">
+          <label for="thumbnail-input">Ảnh đại diện (Thumbnail) <span class="required" aria-hidden="true">*</span></label>
+          <div class="thumb-drop" id="thumb-drop">
+            <input class="sr-only" id="thumbnail-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif"
+              aria-describedby="thumbnail-error">
+            <div class="thumb-empty" id="thumb-empty">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+              <span>Kéo thả ảnh vào đây hoặc <label for="thumbnail-input" class="link-label">chọn tệp</label></span>
+              <small>Tỉ lệ 16:9, JPG/PNG/WEBP, ≤ 5 MB</small>
+            </div>
+            <figure class="thumb-preview" id="thumb-preview" hidden>
+              <img id="thumb-img" alt="Xem trước ảnh đại diện">
+              <div class="thumb-progress" id="thumb-progress" hidden><span>Đang tải lên...</span></div>
+            </figure>
+          </div>
+          <div class="thumb-actions" id="thumb-actions" hidden>
+            <label for="thumbnail-input" class="btn btn-small">Đổi ảnh</label>
+            <button class="btn btn-small btn-danger" type="button" id="thumb-remove">Xóa ảnh</button>
+          </div>
+          <p class="field-error" id="thumbnail-error"></p>
+        </div>
+
+        <div class="card">
+          <label for="tag-input">Tags</label>
+          <div class="tag-box" id="tag-box">
+            <ul class="tag-list" id="tag-list" aria-label="Danh sách tag"></ul>
+            <input id="tag-input" type="text" maxlength="30" autocomplete="off"
+              placeholder="Nhập tag, Enter để thêm" aria-describedby="tag-hint">
+          </div>
+          <p class="field-hint" id="tag-hint">Enter hoặc dấu phẩy để thêm · tối đa 10 tag.</p>
+        </div>
+      </aside>
+    </form>
+  </main>
+
+  <!-- Hộp xác nhận khi gửi bài đang sửa -> chuyển pending -->
+  <dialog class="confirm-dialog" id="pending-dialog" aria-labelledby="pending-dialog-title">
+    <form method="dialog">
+      <h2 id="pending-dialog-title">Gửi lại bài viết để duyệt?</h2>
+      <p id="pending-dialog-text">Bài viết đang ở trạng thái <b id="pending-dialog-status"></b>. Khi lưu thay đổi,
+        bài sẽ chuyển về <b>Chờ duyệt</b> và <b>tạm ẩn khỏi trang tin</b> cho đến khi được duyệt lại.</p>
+      <div class="form-actions">
+        <button class="btn" value="cancel">Quay lại sửa tiếp</button>
+        <button class="btn btn-primary" value="confirm">Đồng ý, gửi duyệt</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer id="app-footer"></footer>
+  <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/layout.js"></script>
+  <script src="../js/news-data.js"></script>
+  <script src="../js/pages/editor.js"></script>
+</body>
+</html>
