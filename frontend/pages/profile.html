@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Trang cá nhân | Tin Tức 24h</title>
+  <title>Tổng quan tài khoản | BáoZ</title>
   <link rel="icon" href="../assets/images/logo.svg">
   <link rel="stylesheet" href="../css/style.css">
 </head>
@@ -12,12 +12,14 @@
 
   <main class="container dashboard-layout" id="profile-dashboard" hidden>
     <aside class="dashboard-sidebar" aria-label="Điều hướng trang cá nhân">
-      <a class="dashboard-brand" href="../index.html">TIN TỨC<span>24H</span></a>
+      <a class="dashboard-brand" href="../index.html" aria-label="BáoZ – tin tức của thế hệ mới"><span class="brand-lockup"><span class="brand-word">Báo</span><span class="brand-z">Z</span></span><span class="brand-tagline">TIN TỨC CỦA THẾ HỆ MỚI</span></a>
       <p class="dashboard-label">KHU VỰC THÀNH VIÊN</p>
       <nav class="dashboard-nav">
         <a class="is-current" href="profile.html" aria-current="page">Tổng quan</a>
-        <a href="../index.html#latest">Tin đã lưu</a>
-        <a class="admin-only-link" id="profile-admin-link" href="admin.html" hidden>Quản trị</a>
+        <a href="profile-info.html">Hồ sơ cá nhân</a>
+        <a href="profile-password.html">Đổi mật khẩu</a>
+        <a href="profile-articles.html">Bài viết của tôi</a>
+        <a href="profile-saved.html">Tin đã lưu</a>
       </nav>
       <button class="dashboard-logout" type="button" data-logout>Đăng xuất</button>
     </aside>
@@ -25,13 +27,14 @@
     <section class="dashboard-main">
       <p class="section-kicker">TÀI KHOẢN CỦA BẠN</p>
       <h1>Xin chào, <span id="profile-name">Thành viên</span></h1>
-      <p class="dashboard-intro">Quản lý thông tin tài khoản và các hoạt động đọc tin của bạn.</p>
+      <p class="dashboard-intro">Tổng quan nhanh về tài khoản và các bài viết bạn đã gửi.</p>
+      <p class="profile-demo-note" id="profile-demo-note" hidden>Backend chưa chạy hoặc chưa có API hồ sơ – thay đổi đang được lưu tạm trên trình duyệt (demo).</p>
 
       <section class="dashboard-card">
         <div class="dashboard-card-heading">
           <div>
-            <p class="section-kicker">HỒ SƠ</p>
-            <h2>Thông tin cá nhân</h2>
+            <p class="section-kicker">TỔNG QUAN</p>
+            <h2>Thông tin tài khoản</h2>
           </div>
           <span class="role-badge" id="profile-role">Thành viên</span>
         </div>
@@ -39,22 +42,41 @@
           <div><dt>Họ tên / tài khoản</dt><dd id="profile-name-detail">—</dd></div>
           <div><dt>Email</dt><dd id="profile-email">Chưa có trong token</dd></div>
           <div><dt>Mã người dùng</dt><dd id="profile-subject">—</dd></div>
+          <div><dt>Ngày tham gia</dt><dd id="profile-joined">—</dd></div>
         </dl>
+        <div class="overview-links">
+          <a class="btn btn-primary" href="profile-info.html">Sửa hồ sơ</a>
+          <a class="btn" href="profile-password.html">Đổi mật khẩu</a>
+          <a class="btn" href="profile-articles.html">Bài viết của tôi</a>
+        </div>
       </section>
 
-      <section class="dashboard-card dashboard-hint">
-        <h2>Góc đọc của bạn</h2>
-        <p>Trang quản lý bài viết đã lưu sẽ được kết nối khi có API tương ứng.</p>
-        <a class="article-back-link" href="../index.html#latest">Khám phá tin mới →</a>
+      <section class="dashboard-card">
+        <div class="dashboard-card-heading">
+          <div>
+            <p class="section-kicker">NỘI DUNG</p>
+            <h2>Bài viết của tôi</h2>
+          </div>
+          <a class="btn btn-small" href="profile-articles.html">Quản lý bài viết</a>
+        </div>
+        <div class="overview-stats">
+          <div class="stat-card"><span>Tổng số bài</span><strong id="overview-total">—</strong><small>Tất cả trạng thái</small></div>
+          <div class="stat-card"><span>Chờ duyệt</span><strong id="overview-pending">—</strong><small>Đang đợi biên tập viên</small></div>
+          <div class="stat-card"><span>Đã duyệt</span><strong id="overview-published">—</strong><small>Đang hiển thị trên trang tin</small></div>
+          <div class="stat-card"><span>Bị từ chối</span><strong id="overview-rejected">—</strong><small>Cần chỉnh sửa rồi gửi lại</small></div>
+        </div>
       </section>
     </section>
   </main>
 
   <footer id="app-footer"></footer>
   <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
   <script src="../js/utils.js"></script>
   <script src="../js/auth.js"></script>
   <script src="../js/layout.js"></script>
+  <script src="../js/news-data.js"></script>
+  <script src="../js/news-service.js"></script>
   <script src="../js/pages/profile.js"></script>
 </body>
 </html>

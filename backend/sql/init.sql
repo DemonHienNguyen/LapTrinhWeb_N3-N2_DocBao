@@ -36,7 +36,8 @@ CREATE TABLE IF NOT EXISTS articles (
   thumbnail_url VARCHAR(500) NULL,
   author_id     INT NOT NULL,
   category_id   INT NOT NULL,
-  status        ENUM('pending', 'published', 'rejected') NOT NULL DEFAULT 'pending',
+  status        ENUM('draft', 'pending', 'published', 'rejected') NOT NULL DEFAULT 'pending',
+  rejection_reason VARCHAR(500) NULL,
   views_count   INT NOT NULL DEFAULT 0,
   is_featured   BOOLEAN NOT NULL DEFAULT FALSE,
   created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -88,4 +89,14 @@ CREATE TABLE IF NOT EXISTS article_tags (
     REFERENCES articles(id) ON DELETE CASCADE,
   CONSTRAINT fk_article_tags_tag FOREIGN KEY (tag_id)
     REFERENCES tags(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS revoked_tokens (
+  id         INT AUTO_INCREMENT PRIMARY KEY,
+  jti        VARCHAR(64) NOT NULL UNIQUE,
+  user_id    INT NOT NULL,
+  expires_at DATETIME NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX ix_revoked_tokens_jti (jti),
+  CONSTRAINT fk_revoked_tokens_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

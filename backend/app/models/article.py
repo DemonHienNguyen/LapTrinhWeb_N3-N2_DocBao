@@ -10,7 +10,7 @@ class Article(Base):
     __tablename__ = "articles"
     __table_args__ = (
         CheckConstraint(
-            "status IN ('pending', 'published', 'rejected')",
+            "status IN ('draft', 'pending', 'published', 'rejected')",
             name="ck_articles_status",
         ),
     )
@@ -28,6 +28,7 @@ class Article(Base):
     status: Mapped[str] = mapped_column(
         String(20), nullable=False, default="pending", server_default="pending", index=True
     )
+    rejection_reason: Mapped[str | None] = mapped_column(String(500), nullable=True)
     views_count: Mapped[int] = mapped_column(nullable=False, default=0, server_default="0")
     is_featured: Mapped[bool] = mapped_column(nullable=False, default=False, server_default="0")
     created_at: Mapped[datetime] = mapped_column(

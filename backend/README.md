@@ -125,7 +125,13 @@ Sau khi đã tạo database bằng MySQL Workbench và cài dependencies, chạy
 python -m app.seed
 ```
 
-Lệnh tạo dữ liệu mẫu cho tài khoản biên tập/độc giả, danh mục, bài viết, ảnh, bình luận và tag. Có thể chạy lại an toàn; các bản ghi đã có sẽ được giữ nguyên. Mật khẩu này áp dụng cho `editor@example.com` và `reader@example.com`; không sử dụng mật khẩu này trên môi trường thật.
+Lệnh tạo dữ liệu mẫu cho tài khoản biên tập/độc giả, chuyên mục, tag, bài viết, ảnh và bình luận.
+
+- Bộ dữ liệu: 6 tài khoản, 5 chuyên mục (`thoi-su`, `cong-nghe`, `kinh-doanh`, `doi-song`, `the-gioi`), 10 tag và 14 bài viết — 12 bài `published` (3 bài nổi bật), 1 bài `pending` và 1 bài `rejected` kèm lý do để thử trang quản trị.
+- Slug bài viết và slug chuyên mục/tag trùng với dữ liệu mẫu của frontend (`frontend/js/news-data.js`), nên sau khi seed trang chủ đọc dữ liệu thật từ API thay vì dùng dữ liệu mẫu trong trình duyệt.
+- Có thể chạy lại an toàn: không tạo bản ghi trùng. Các **bài viết mẫu** (theo slug) được cập nhật lại theo file `app/seed.py`, nên nếu bạn đã sửa/duyệt thử một bài mẫu thì chạy lại seed sẽ đưa bài đó về nội dung mẫu.
+- Mật khẩu trong `SEED_USER_PASSWORD` áp dụng cho cả 6 tài khoản mẫu (`editor@example.com`, `minhanh@example.com`, `haidang@example.com`, `thuha@example.com`, `quocbao@example.com`, `reader@example.com`); không sử dụng mật khẩu này trên môi trường thật.
+- Với database tạo từ trước, chạy thêm `sql/migrations/002_article_rejection_reason.sql` (Workbench) để có cột `rejection_reason`.
 
 ## 7. Bước 5: chạy server
 
@@ -152,6 +158,14 @@ Trong terminal tại `backend/`, chạy `python -m app.create_admin`. Lệnh s�
 | POST | `/api/auth/register` | Tạo tài khoản thành viên và nhận JWT | `{"name":"An","email":"an@example.com","password":"StrongPass123"}` |
 | POST | `/api/auth/login` | Đăng nhập và nhận JWT | `{"email":"an@example.com","password":"StrongPass123"}` |
 | GET | `/api/auth/me` | Lấy tài khoản hiện tại (Bearer JWT) | |
+| GET | `/api/users/me` | Hồ sơ của tôi (họ tên, email, role, ảnh đại diện) | |
+| PUT / PATCH | `/api/users/me` | Sửa họ tên / ảnh đại diện của tôi | `{"full_name":"Minh Anh"}` |
+| PUT | `/api/users/me/password` | Đổi mật khẩu (cần mật khẩu hiện tại) | `{"current_password":"...","new_password":"..."}` |
+| POST / PUT | `/api/users/me/avatar` | Tải ảnh đại diện lên server (multipart, field `file` hoặc `avatar`) | |
+| GET | `/api/users/me/articles` | Bài viết của tôi, mọi trạng thái duyệt | |
+| POST | `/api/uploads` | Tải ảnh bài viết lên server, trả về `{ "url": "/uploads/..." }` (multipart, field `file`) | |
+
+`POST /api/articles` và `PUT /api/articles/{id}` nhận thêm `status: "draft"` để **lưu nháp**: bài không vào danh sách kiểm duyệt của admin, không hiện trên trang tin, nhưng vẫn nằm trong `GET /api/users/me/articles`. Bỏ trống `status` thì giữ quy tắc cũ (admin đăng ngay, member chờ duyệt).
 
 Khi lỗi, API trả về JSON dạng `{"detail": "..."}`. Ví dụ: 404 khi không tìm thấy, 422 khi dữ liệu gửi lên sai.
 
@@ -161,7 +175,7 @@ JWT dùng HS256 và thời hạn cấu hình bởi `JWT_ACCESS_TOKEN_MINUTES`. B
 
 - Frontend gọi tới `http://127.0.0.1:8000/api/...` (cấu hình ở `frontend/js/config.js`).
 - Trình duyệt chặn web ở địa chỉ khác gọi API nếu backend không cho phép. Đó là **CORS**. Backend đã cho phép bằng `CORS_ORIGINS` trong `.env`:
-  - File `.env.example` đã khai báo hai origin Live Server cục bộ.
+  - File `.env.example` đã khai báo hai origin Live Server cục bộ; `CORS_ORIGIN_REGEX` cho phép thêm mọi cổng `localhost`/`127.0.0.1` khi phát triển (Live Server tự nhảy cổng khi 5500 bị chiếm). Khi deploy thật, để trống `CORS_ORIGIN_REGEX` và chỉ khai báo domain trong `CORS_ORIGINS`.
   - Khi deploy, thêm chính xác domain frontend vào danh sách phân tách bằng dấu phẩy; không dùng `*` trên môi trường thật.
 - Sửa `.env` xong phải **tắt (`Ctrl + C`) và chạy lại** uvicorn.
 

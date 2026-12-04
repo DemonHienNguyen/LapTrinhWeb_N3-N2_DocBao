@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tin đã lưu | BáoZ</title>
+  <link rel="icon" href="../assets/images/logo.svg">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-root="../">
+  <header id="app-header"></header>
+
+  <main class="container dashboard-layout" id="profile-dashboard" hidden>
+    <aside class="dashboard-sidebar" aria-label="Điều hướng trang cá nhân">
+      <a class="dashboard-brand" href="../index.html" aria-label="BáoZ – tin tức của thế hệ mới"><span class="brand-lockup"><span class="brand-word">Báo</span><span class="brand-z">Z</span></span><span class="brand-tagline">TIN TỨC CỦA THẾ HỆ MỚI</span></a>
+      <p class="dashboard-label">KHU VỰC THÀNH VIÊN</p>
+      <nav class="dashboard-nav">
+        <a href="profile.html">Tổng quan</a>
+        <a href="profile-info.html">Hồ sơ cá nhân</a>
+        <a href="profile-password.html">Đổi mật khẩu</a>
+        <a href="profile-articles.html">Bài viết của tôi</a>
+        <a class="is-current" href="profile-saved.html" aria-current="page">Tin đã lưu</a>
+      </nav>
+      <button class="dashboard-logout" type="button" data-logout>Đăng xuất</button>
+    </aside>
+
+    <section class="dashboard-main">
+      <p class="section-kicker">TÀI KHOẢN CỦA BẠN</p>
+      <h1>Tin đã lưu</h1>
+      <p class="dashboard-intro">Những bài bạn lưu lại để đọc sau. Danh sách được giữ trên trình duyệt này theo tài khoản đang đăng nhập.</p>
+
+      <section class="dashboard-card">
+        <div class="dashboard-card-heading">
+          <div>
+            <p class="section-kicker">ĐỌC LẠI</p>
+            <h2>Danh sách đã lưu (<span id="saved-count">0</span>)</h2>
+          </div>
+          <a class="section-link" href="../index.html#latest">Xem tin mới <span aria-hidden="true">→</span></a>
+        </div>
+        <p class="muted" id="saved-empty" hidden>Bạn chưa lưu bài viết nào. Mở một bài viết và bấm <strong>Lưu bài viết</strong> để thêm vào đây.</p>
+        <div class="saved-list" id="saved-grid"></div>
+      </section>
+    </section>
+  </main>
+
+  <footer id="app-footer"></footer>
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/layout.js"></script>
+  <script src="../js/news-data.js"></script>
+  <script src="../js/news-service.js"></script>
+  <script src="../js/saved.js"></script>
+  <script src="../js/pages/profile.js"></script>
+</body>
+</html>
